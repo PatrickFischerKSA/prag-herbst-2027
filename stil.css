@@ -175,3 +175,35 @@ body:has(#volume[open]){overflow:hidden}
 #heiligabend{scroll-margin-top:var(--bar)}
 #heiligabend .kicker{text-wrap:balance}
 @media(max-width:900px){#heiligabend #bookmark{order:0}#heiligabend #prose{order:1}#heiligabend #etching{order:0}#volume{overflow:auto}#volume img{max-width:none;width:min(150vw,850px);max-height:none}#volume button{position:fixed;right:4vw;top:4vh}}
+/* Die Schauplätze */
+#karte{background:linear-gradient(135deg,#0b1d25,#142825);padding:4vh 4vw 6vh;scroll-margin-top:var(--bar)}
+.atlasTitle,.controlsMap,#readHere{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.atlasTitle h2{font-size:clamp(34px,3.6vw,70px);margin:.12em 0 .48em}
+#overview,.controlsMap button{font-size:14px;border:1px solid var(--line);border-radius:30px;padding:10px 16px;white-space:nowrap;color:var(--amber)}
+.atlasGrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(350px,1fr);background:#101b1b}
+#citymap{min-height:590px;isolation:isolate;background:#c8d9d6;z-index:0;color-scheme:light}
+.townPin,.townGroup{display:grid;place-items:center;background:#103c49;border:2px solid white;border-radius:50%;color:white;box-shadow:0 2px 7px #0006;font:bold 13px Man,sans-serif}
+.townGroup{background:#466d75;outline:4px solid #1a475d30}
+.townPin.isHere,.townGroup.isHere,.townPin:hover,.townGroup:hover{background:#ae410f;outline:5px solid #ffac5599;z-index:999!important}
+#postcard{padding:18px 1.8vw 25px;min-width:0}
+.controlsMap{margin-bottom:16px}
+.controlsMap button{padding:0;min-width:39px;height:39px;font-size:20px}
+#places{background:#15282a;min-width:0;width:100%;padding:10px;color:var(--cream);font:14px Man,sans-serif;border:1px solid var(--line);border-radius:5px}
+#bigPhoto,#postImage{display:block;width:100%;cursor:zoom-in}
+#bigPhoto #postImage{height:clamp(180px,26vh,350px);object-fit:cover}
+.captionMap{font-size:11px;color:#c0cecd;margin:4px 0 17px}
+.captionMap a:hover,#secondLink:hover,#returnMap:hover{text-decoration:underline}
+#postcard h3{font-size:clamp(28px,2.5vw,46px);margin:.18em 0}
+#deName{color:#bbd0d6;font-size:15px}
+#fragment{font:clamp(19px,1.36vw,26px)/1.43 Georgia,serif;margin:18px 0}
+#readHere{flex-wrap:wrap;justify-content:start}
+#secondLink,#returnMap{color:var(--amber);font-size:14px}
+#returnMap{display:inline-block;scroll-margin-top:48px;font:bold 15px Man,sans-serif;margin:16px 0 5px}
+#murmur .fromMap{border-left:2px solid var(--amber);padding-left:16px;color:#ffe1ad}
+@media(max-width:900px){
+.atlasGrid{display:block}#citymap{min-height:0;height:38svh}#karte{padding:15px 0}.atlasTitle{padding:0 5vw;flex-wrap:wrap;gap:0}.atlasTitle h2{font-size:29px}#overview{margin-bottom:12px;padding:6px 10px;font-size:12px}#postcard{padding:14px 5vw 28px}#bigPhoto #postImage{height:23svh}.controlsMap{margin-bottom:10px}.atlasTitle .kicker{font-size:10px}}
+@media(min-width:901px) and (max-width:1160px){nav{gap:13px;font-size:13px}header{padding-inline:2vw}}
+.leaflet-tile-pane{filter:saturate(.66)}
+#citymap .leaflet-control-attribution{font-size:11px}
+#postImage{object-fit:contain}
+@media(max-width:900px){#postcard{display:flex;flex-direction:column}.controlsMap{order:-2}#postcard>div[aria-live]{display:contents}#stopKind,#czName,#deName{order:-1}#deName{margin-bottom:10px}#bigPhoto #postImage{height:20svh}#fragment{margin:0 0 15px}.captionMap{margin-bottom:10px}#citymap{height:34svh}}

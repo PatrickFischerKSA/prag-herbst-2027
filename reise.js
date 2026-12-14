@@ -132,7 +132,7 @@ night.forEach(({pics, start},i)=>{
  picker.add(new Option((i+1)+' · '+(place||pics[0][1]),i))
 });
 function december(n){
- momentIndex=n;
+ momentIndex=n;const backLink=$('#returnMap');backLink.hidden=true;$('#prose').prepend(backLink);
  const {pics,lines,start}=night[n];
  picker.value=n;
  $('#passageLink').href='Weihnachten-in-Prag.pdf#page='+lines[0][0];
@@ -167,19 +167,29 @@ $('#volume').onclick=()=>volume.close();
 function route(){
  if(volume?.open)volume.close();
  const id=location.hash.slice(1),atTable=['text','fische'].includes(id);
- const selected=night.findIndex(item=>id==='heiligabend-'+item.start);
- active=selected>=0?'heiligabend':['heiligabend','stadt','reise','lied','autor','film'].includes(id)?id:/^radio-[0-5]$/.test(id)?'lied':'kneipe';
+ const target=id.match(/^heiligabend-(\d+)-p(\d+)-ort(\d+)$/);
+ const selected=night.findIndex(item=>(target?'heiligabend-'+target[1]:id)==='heiligabend-'+item.start);
+ active=/^karte(-\d+)?$/.test(id)?'karte':selected>=0?'heiligabend':['heiligabend','stadt','reise','lied','autor','film'].includes(id)?id:/^radio-[0-5]$/.test(id)?'lied':'kneipe';
  for(const el of all('section'))el.hidden=el.id!==active;
  for(const a of all('nav a'))a.hash==='#'+active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  reader.hidden=!atTable;$('#welcome').hidden=atTable;
  if(active!=='lied')player.pause();
  if(atTable)read(id==='fische'?5:pos);
  if(active==='heiligabend')december(Math.max(0,selected));
+ if(active==='karte')atlas.open(id);
  if(active==='reise')draw(true,place);
  if(active==='stadt')draw(false,view);
  if(active==='lied'){sound=false;if(id.startsWith('radio-'))tune(Number(id.slice(-1)),true);else if(channel===-1)tune(0)}
  if($('#screen').open)$('#screen').close();
  ambient();window.scrollTo(0,0);
+ if(target&&selected>=0){
+  const point=placesInPrague.find(r=>r[0]===Number(target[3]));
+  const line=$('#murmur').children[Number(target[2])-1];
+  if(point&&line){
+   const a=$('#returnMap');a.hidden=false;a.href='#karte-'+point[0];a.textContent='← '+point[1]+' · Zur Karte';
+   line.classList.add('fromMap');line.before(a);a.scrollIntoView({block:'start'});
+  }
+ }
  const nav=$('nav');nav.scrollLeft=$('nav [aria-current]').offsetLeft-nav.offsetLeft-16;
 }
 window.addEventListener('hashchange',route);
@@ -187,7 +197,8 @@ document.addEventListener('keydown',e=>{
  if($('dialog[open]')||['INPUT','SELECT'].includes(e.target.tagName))return;
  if(e.key==='Escape'&&!reader.hidden)location.hash='kneipe';
  const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!dir)return;
- if(active==="heiligabend")turn(Math.min(night.length-1,Math.max(0,momentIndex+dir)));
+ if(active==='karte')atlas.step(dir);
+ else if(active==="heiligabend")turn(Math.min(night.length-1,Math.max(0,momentIndex+dir)));
  else if(!reader.hidden)read(Math.max(0,Math.min(6,pos+dir)));
  else if(active==='reise')draw(true,Math.min(3,Math.max(0,place+dir)));
  else if(active==='stadt')draw(false,view+dir)
