@@ -6,25 +6,25 @@ const data=JSON.parse($('#data').textContent);
 const bed=$('#room'), player=$('#tuner'), reader=$('#reader');
 let pos=0,room='',sound=false,channel=-1,place=0,view=0,active='';
 const names=[
- ['Nesem vám noviny','Wir bringen euch Neuigkeiten','2:14','«Nesem vám noviny, poslouchejte…» Auf dem Altstädter Ring geht die erste Zeile noch im Stimmengewirr unter. Beim zweiten «poslouchejte» – hört zu – dreht sich schon die halbe Reihe um.','Noten & Strophen'],
- ['Narodil se Kristus Pán','Christus, der Herr, ist geboren','2:29','«Veselme se, radujme se.» Freuen wir uns. Die Kinder im Chor müssen für das lange á in Pán noch einmal Luft holen.','Noten & Strophen'],
- ['Aschenbrödel ist 50','Karel Gott und der Schnee','18:47','Im Herbst 1973 lief der Film im Kino, an Weihnachten 1974 im tschechoslowakischen Fernsehen. Bis er jedes Jahr an Heiligabend lief, vergingen noch zwei Jahrzehnte.','Radio Prag · Text und Videos'],
- ['Grandhotel','Jaroslav Rudiš in Liberec','9:26','Ein Hotel über den Wolken, ein Mann, der das Wetter beobachtet, und der Wunsch, einmal aus Liberec fortzukommen. Jaroslav Rudiš erzählt, wie sein Roman ins Kino kam.','Radio Prag · Interview'],
- ['Die Kafka Band','Jaroslav Rudiš und Jaromír 99','29:55','K. kommt im Winter in einem Dorf an. Auf der Bühne stehen ein Schriftsteller und ein Comiczeichner. Aus Kafkas «Schloss» haben sie zehn Lieder gemacht.','Radio Prag · Musik und Gespräch'],
- ['Neboj','Unter dem Vítkov','4:57','Die schwere Tür mitten im Fussgängertunnel hat kein Schild. In Prag geht das Gerücht, dahinter beginne eine andere Galaxie. Martin Karlík war schon dort.','Radio Prag · Bilder und Text']
+ ['Nesem vám noviny','Wir bringen euch Neuigkeiten','2:14','«Nesem vám noviny, poslouchejte…» Auf dem Altstädter Ring geht die erste Zeile noch im Stimmengewirr unter. Beim zweiten «poslouchejte» – hört zu – dreht sich schon die halbe Reihe um. Die Neuigkeit muss noch einen Augenblick warten. Erst müssen auch die ganz hinten wissen, dass es eine gibt.','Noten & Strophen'],
+ ['Narodil se Kristus Pán','Christus, der Herr, ist geboren','2:29','«Veselme se, radujme se.» Freuen wir uns. Die Kinder im Chor müssen für das lange á in Pán noch einmal Luft holen. Für einen Atemzug hängt das ganze Weihnachtsfest an diesem einen Vokal.','Noten & Strophen'],
+ ['Aschenbrödel ist 50','Karel Gott und der Schnee','18:47','Im Herbst 1973 lief der Film im Kino, an Weihnachten 1974 im tschechoslowakischen Fernsehen. Bis er jedes Jahr an Heiligabend lief, vergingen noch zwei Jahrzehnte. Irgendwann hat jemand zum ersten Mal gesagt, ohne den Film sei es kein richtiges Weihnachten. Im Jahr davor ging es offenbar noch.','Radio Prag · Text und Videos'],
+ ['Grandhotel','Jaroslav Rudiš in Liberec','9:26','Ein Hotel über den Wolken, ein Mann, der das Wetter beobachtet, und der Wunsch, einmal aus Liberec fortzukommen. Jaroslav Rudiš erzählt, wie sein Roman ins Kino kam. Vom Fenster aus kann er den Wolken bis weit hinter Liberec nachschauen. Für heute sind wenigstens die schon unterwegs.','Radio Prag · Interview'],
+ ['Die Kafka Band','Jaroslav Rudiš und Jaromír 99','29:55','K. kommt im Winter in einem Dorf an. Auf der Bühne stehen ein Schriftsteller und ein Comiczeichner. Aus Kafkas «Schloss» haben sie zehn Lieder gemacht. K. ist noch immer nicht im Schloss. Der Schlagzeuger ist längst beim nächsten Stück.','Radio Prag · Musik und Gespräch'],
+ ['Neboj','Unter dem Vítkov','4:57','Die schwere Tür mitten im Fussgängertunnel hat kein Schild. In Prag geht das Gerücht, dahinter beginne eine andere Galaxie. Martin Karlík war schon dort. Auf dem Rückweg durch den Tunnel wird man vor der Tür wohl einen Schritt langsamer gehen. Auch wenn man jetzt weiss, was dahinterliegt.','Radio Prag · Bilder und Text']
 ];
 const walks=[
- ['neboj','Karlín · Thámova','Neboj.','Fünf Buchstaben über dem schwarzen Loch am Ende der Strasse. «Hab keine Angst.» Ein Radfahrer verschwindet darin. Seine Klingel hört man noch eine ganze Weile.','In den Tunnel'],
- ['tunnel','Unter dem Vítkov','Ein Schritt, zwei Echos','Der Weg steigt an. An der Wand laufen die Kacheln um die Kurve. Für einen Augenblick ist von beiden Stadtteilen nichts zu sehen.','Um die Kurve'],
- ['rad','Prag 3 · Tachovské náměstí','Oben ist Žižkov','Am Ausgang riecht es nach nassem Laub. Ein Tram biegt irgendwo quietschend ab. Von hier geht es die Husitská hinunter, dann rechts in die U Božích bojovníků. Hausnummer drei.','Zur Hausnummer 3'],
- ['kneipe','U Vystřelenýho oka','Die Tür klemmt','Ein kräftiger Schubs. Warme Luft, beschlagene Brillengläser. Jemand hebt hinten unter der Lampe die Hand. Max.','Zu Max']
+ ['neboj','Karlín · Thámova','Neboj.','Fünf Buchstaben über dem schwarzen Loch am Ende der Strasse. «Hab keine Angst.» Ein Radfahrer verschwindet darin. Seine Klingel hört man noch eine ganze Weile. Erst als die Klingel verstummt, liest man die fünf Buchstaben ein zweites Mal.','In den Tunnel'],
+ ['tunnel','Unter dem Vítkov','Ein Schritt, zwei Echos','Der Weg steigt an. An der Wand laufen die Kacheln um die Kurve. Für einen Augenblick ist von beiden Stadtteilen nichts zu sehen. Für die paar Schritte bis zur Biegung hat man also Gesellschaft.','Um die Kurve'],
+ ['rad','Prag 3 · Tachovské náměstí','Oben ist Žižkov','Am Ausgang riecht es nach nassem Laub. Ein Tram biegt irgendwo quietschend ab. Von hier geht es die Husitská hinunter, dann rechts in die U Božích bojovníků. Hausnummer drei. Nach dem langen Echo tut es gut, dass das Tram bloss einmal quietscht.','Zur Hausnummer 3'],
+ ['kneipe','U Vystřelenýho oka','Die Tür klemmt','Ein kräftiger Schubs. Warme Luft, beschlagene Brillengläser. Jemand hebt hinten unter der Lampe die Hand. Max. Die Brille kann ruhig noch ein bisschen beschlagen bleiben. Die Hand würde man überall erkennen.','Zu Max']
 ];
 const photos=[
- ['bruecke','Karlův most','Karlsbrücke','Zwei Tauben auf dem Pflaster. Vom anderen Ufer her kommt einer mit einem Besen. Noch haben die beiden die ganze Brücke für sich.'],
- ['theater','Národní divadlo','Am Nationaltheater','Auf der anderen Seite der Moldau ist es noch ein paar Minuten lang Nachmittag. Hier unten hat schon jemand in der Küche Licht gemacht.'],
- ['moldau','Vltava','Schnee auf der Moldau','Auf der Mauer liegt er handbreit. Im Fluss hält er sich keine Sekunde.'],
- ['markt','Staroměstské náměstí','Altstädter Ring','Es schlägt fünf. Ein Kind wird auf die Schultern gehoben. Für einen Augenblick sieht es über sämtliche Mützen hinweg bis zu den Türmen der Teynkirche.'],
- ['baum','Staré Město','Unter dem Baum','Jemand stimmt «Nesem vám noviny» an. Ein paar Meter weiter, hinter den Buden, singt eine zweite Stimme mit.']
+ ['bruecke','Karlův most','Karlsbrücke','Zwei Tauben auf dem Pflaster. Vom anderen Ufer her kommt einer mit einem Besen. Noch haben die beiden die ganze Brücke für sich. Der Mann mit dem Besen wird als Erster zur Seite gehen. So viel steht schon fest.'],
+ ['theater','Národní divadlo','Am Nationaltheater','Auf der anderen Seite der Moldau ist es noch ein paar Minuten lang Nachmittag. Hier unten hat schon jemand in der Küche Licht gemacht. Von der Brücke aus könnte man sich noch aussuchen, wie spät es ist.'],
+ ['moldau','Vltava','Schnee auf der Moldau','Auf der Mauer liegt er handbreit. Im Fluss hält er sich keine Sekunde. Weiter unten am Ufer schneit es immer noch in denselben Fluss. Keine Flocke kommt dort an.'],
+ ['markt','Staroměstské náměstí','Altstädter Ring','Es schlägt fünf. Ein Kind wird auf die Schultern gehoben. Für einen Augenblick sieht es über sämtliche Mützen hinweg bis zu den Türmen der Teynkirche. Später, unten zwischen den Mänteln, weiss das Kind als einziges, wo es langgeht.'],
+ ['baum','Staré Město','Unter dem Baum','Jemand stimmt «Nesem vám noviny» an. Ein paar Meter weiter, hinter den Buden, singt eine zweite Stimme mit. Die beiden sehen einander wohl erst, wenn sie an derselben Stelle Luft holen und sich wundern, wie still es plötzlich ist.']
 ];
 function ambient(){
  const outside=active==='heiligabend'&&![9,10,11,14,30,31,32,33,65,67,68,69].includes(night[momentIndex].start)||['stadt','reise'].includes(active)&&!(active==='reise'&&place===3);
@@ -44,6 +44,15 @@ $('#sound').onclick=()=>{
  if(!player.paused){sound=false;player.pause()}else if(active==='lied'){sound=false;playTrack()}else sound=!sound;
  ambient()
 };
+const tableEndings=[
+ "Der Stuhl kratzt über die Dielen. Max hat die Frage eben noch für zwei gestellt. Jetzt sind sie zu dritt.",
+ "Bis zum Wort «verliebt» war es der schönste Satz, den Max je von Julie gehört hatte.",
+ "Vom anderen Tisch aus sieht man den leeren Stuhl jetzt besonders gut.",
+ "In Schweden geht die Schranke wieder hoch. Max lässt den Film noch einmal von vorn laufen.",
+ "Wer damals recht hatte, weiss am Tisch keiner mehr so genau. Wer am nächsten Abend zuerst wieder da war, schon.",
+ "Unter der Theke fährt jetzt auch ein Zug. Zwischen zwei Schnarchern hält er kurz.",
+ "So weit ist es mit Max gekommen. Jetzt hofft er schon auf ein schlechtes Bier in Köln."
+];
 function read(n){
  if($('#originalPage'))$('#originalPage').hidden=n<3;
  pos=n;const p=$('#page');p.replaceChildren();
@@ -52,6 +61,10 @@ function read(n){
  for(const t of data.paragraphs[n].split('\n\n')){
   const par=document.createElement('p');par.textContent=t;p.append(par)
  }
+ const ending=document.createElement('aside');
+ ending.className='nachklang';
+ ending.setAttribute('aria-label','Ergänzung zur Szene');
+ ending.textContent=tableEndings[n];p.append(ending);
  if(n===5||n===6){
   const link=document.createElement('a');link.href='#heiligabend-65';link.className='dec';link.textContent='Dasselbe Aquarium, sieben Jahre später →';p.append(link)
  }
@@ -131,10 +144,57 @@ night.forEach(({pics, start},i)=>{
  const place=({5:'Hauptbahnhof · Anfang',17:'Eisenbahnbrücke',62:'Unter der Kuppel',65:'Im Ausgeschossenen Auge',70:'Am Bahnsteig'})[start];
  picker.add(new Option((i+1)+' · '+(place||pics[0][1]),i))
 });
+const nightEndings={
+ "5": "Für den Vater muss der Bahnhof in diesem Augenblick noch viel grösser geworden sein.",
+ "7": "Wenn er wenigstens eine Hand frei hätte, der Vater. Zum Winken.",
+ "9": "Ob der Vater damals schon auf denselben Ochsen geschaut hat, bevor er den ersten Schluck nahm?",
+ "10": "Man rückt ein Stück zur Seite. Auch alte Gewohnheiten brauchen Platz am Tisch.",
+ "11": "Beim Namen Kafka schaut man sich in dieser Kneipe sicherheitshalber erst einmal um.",
+ "14": "Beim Hinausgehen nimmt man vom warmen Lokal gerade genug mit, dass man die Kälte zweimal spürt.",
+ "15": "Im schwarzen Wasser geht das erste Licht an. Oben, wo es herkommt, hat man es gar nicht bemerkt.",
+ "17": "Solange das Licht näher kommt, hat man immerhin jemanden, auf den man warten kann.",
+ "18": "Ein Liebesbrief fängt also schon da an, wo einer sich besonders viel Mühe gibt, eine Adresse zu schreiben.",
+ "19": "Jetzt, wo die Dichter endlich ihre Ruhe haben, steht man oben auf der Brücke und versucht, sie am Flug zu erkennen.",
+ "20": "Ein Glück, dass die Moldau im Dunkeln so breit ist. Da haben auch die grosszügigsten Rechnungen Platz.",
+ "21": "Von Prag bis zur Nordsee ist es ein weiter Weg. Für einen, der schon ertrunken ist, hat es wohl keine Eile.",
+ "23": "Für einen Moment schaut man unwillkürlich nach oben. Die Dichter da unten im Fluss haben das Nachsehen.",
+ "25": "Bei diesem Licht könnte der Schatten eines Vogels im Wasser gut ein Fisch sein.",
+ "27": "Ausgerechnet jetzt möchte man sich jeden einzelnen Heiligen genau ansehen.",
+ "28": "Die Brücke hat man in ein paar Minuten hinter sich. Der Weg mit Hana bergauf dauert noch immer an.",
+ "29": "Man steht mit beiden Füssen in Prag und ist auf einmal schrecklich weit vom nächsten Ufer weg.",
+ "30": "Ein bisschen vom Glanz der versunkenen Sterne hat sich bis in diesen Mund gerettet.",
+ "31": "Die Frage nach den Geschenken kommt mit dem Geruch von Bratwurst. Jetzt ist es tatsächlich Heiligabend.",
+ "32": "Ein Geheimnis hat den Vorteil, dass man morgen noch einmal vorbeikommen muss.",
+ "33": "Das Christkind hat es heute leicht. Es braucht bloss den dreien hinterherzugehen.",
+ "35": "Eben noch war er in Gedanken beim kalten Essen für morgen. Jetzt geht er vorsichtshalber ein bisschen gerader.",
+ "36": "Wenn sogar die Schienen brennen, wo soll dann die letzte Tram wenden?",
+ "38": "Irgendjemand muss ja nach dem Fest all die Leute nach Hause fahren, die heute frei hatten.",
+ "41": "Dreimal verloren. Und jedes Mal kann er noch ganz genau sagen, mit wem.",
+ "43": "Das erste Taschentuch hat man in der Tasche, weil es Winter ist. Beim zweiten möchte man Kafka umarmen.",
+ "45": "Man würde ihm gern die Tür aufhalten. Nur weiss man bei einem König nie, ob er gerade zu Besuch kommt oder hier wohnt.",
+ "47": "Der Mann mit der Tuba muss mitten in der stillen Nacht gelegentlich sehr tief Luft holen.",
+ "48": "Während die beiden noch um die schönste Kirche streiten, hat die Italienerin längst den schönsten Namen gefunden.",
+ "50": "Auf einer Kirchenbank sehen die Knie eines Königs genauso aus wie die aller anderen.",
+ "51": "Wer so leuchtet wie Kafka, hat es schwer, sich heimlich zu verlieben.",
+ "53": "Und keiner der vier hätte am Morgen gewusst, für wen er bestimmt ist.",
+ "55": "Ein einziges kleines r. Bis die beiden sich darüber einig sind, müssen sie wohl noch eine Weile zusammenbleiben.",
+ "57": "Wenn die Fackeln um die Ecke sind, dauert es eine Weile, bis man die Sterne wieder sieht.",
+ "59": "Das erste Mal hätte man die Frage nach Hana noch im Wind überhören können.",
+ "60": "Im Italienischen fällt der Schnee ein kleines bisschen langsamer.",
+ "62": "Von allen Orten in Prag ausgerechnet der Bahnhof. Dabei wartet hier ohnehin schon jeder auf jemanden.",
+ "64": "Mit dem Kopf auf Kafkas Schulter lässt es sich offenbar auch bei Licht gut schlafen.",
+ "65": "Auf der anderen Seite der Scheibe ziehen die Fische ihre Runden. Alle paar Sekunden kommen sie wieder an Weihnachten vorbei.",
+ "67": "Für den Karpfen fängt das Fest in dem Augenblick an, in dem er von der Speisekarte verschwindet.",
+ "68": "Jahrelang passt ein ganzer Bahnsteig in einen hinein. Dann steht man wieder da.",
+ "69": "Für den Jungen dauert es nur einen kurzen Besuch auf der Lok. Wie spät mag es inzwischen beim Vater sein?",
+ "70": "Immer noch die beiden Becher. Als könnte der Junge jeden Augenblick kommen und sagen, er habe Durst.",
+ "71": "Jetzt wäre noch einmal Zeit für den ersten Schluck Kofola. Diesmal zu zweit."
+};
 function december(n){
  momentIndex=n;const backLink=$('#returnMap');backLink.hidden=true;$('#prose').prepend(backLink);
  const {pics,lines,start}=night[n];
  picker.value=n;
+ $('#murmurEnd').textContent=nightEndings[start];
  $('#passageLink').href='Weihnachten-in-Prag.pdf#page='+lines[0][0];
  $('#passageLink').hidden=n===0;
  $('#earlier').disabled=!n;

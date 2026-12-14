@@ -207,3 +207,7 @@ body:has(#volume[open]){overflow:hidden}
 #citymap .leaflet-control-attribution{font-size:11px}
 #postImage{object-fit:contain}
 @media(max-width:900px){#postcard{display:flex;flex-direction:column}.controlsMap{order:-2}#postcard>div[aria-live]{display:contents}#stopKind,#czName,#deName{order:-1}#deName{margin-bottom:10px}#bigPhoto #postImage{height:20svh}#fragment{margin:0 0 15px}.captionMap{margin-bottom:10px}#citymap{height:34svh}}
+
+.nachklang{max-width:52ch;margin:1.1em 0;color:#efcf9d;font:italic clamp(18px,1.32vw,23px)/1.5 Georgia,serif;hyphens:auto}
+#page .nachklang{font-size:clamp(18px,1.29vw,24px)}
+#fragmentEnd{font-size:clamp(17px,1.18vw,21px);margin:0 0 1em}

@@ -4,6 +4,31 @@ const atlas=(()=>{
  let map,cluster,pins=[],current=0;
  const hash=i=>'#karte-'+list[i][0];
  const text=(s,p,i)=>'#heiligabend-'+s+'-p'+(p+1)+'-ort'+list[i][0];
+ const placeEndings={
+ "0": "Ein Bahnsteig ist ganz schön lang, wenn man erst sechs ist.",
+ "1": "Das zweite Bier kann man überall trinken. Das erste hat eine feste Adresse.",
+ "3": "Oben am Palais ist es schon dunkel. Unten im Pflaster hält sich der Himmel noch ein bisschen.",
+ "4": "Auf dem Netzplan sind es ein paar Zentimeter. Unterwegs reicht die Zeit, um es sich anders zu überlegen.",
+ "5": "Beim Gedanken an die Sauna beschlägt schon die Scheibe der Tram.",
+ "6": "Noch bevor der Zug zu sehen ist, weiss das Geländer, dass er kommt.",
+ "7": "Für ein paar Strassen hat die Kälte hier einen Geruch nach Malz.",
+ "8": "Beide bleiben stehen. Hat eigentlich einer von ihnen gesagt, wohin es geht?",
+ "9": "Auf der leeren Brücke hört man, wie oft zwei Leute beim Gehen aus dem Takt kommen.",
+ "10": "Die Nachttram kommt wieder. Das macht es so leicht, die nächste auch noch fahren zu lassen.",
+ "12": "Die Stadt hat hier für alle paar Schritte einen neuen Strassennamen. Ein Gespräch kommt mit einem einzigen Satz um die Ecke.",
+ "13": "Drüben im Theater wäre jetzt Zeit für die Pause. Hier an der Kreuzung tritt gerade erst jemand auf.",
+ "14": "Ein Fensterplatz im Slavia. An diesem Tisch hätte man die ganze Nacht vor sich und die beste Aussicht auf ihr Ende.",
+ "15": "Mit einem Mal liegt im Namen der Kirche schon der Schnee, auf den draussen alle warten.",
+ "16": "Seltsam, dass man sich ausgerechnet unter dieser Uhr so leicht in der Zeit vertut.",
+ "17": "Ausgerechnet auf dem Friedhof muss man dazusagen, welchen Kafka man meint.",
+ "18": "Bis zum ersten Zug ist der Weg durch den Park viel zu kurz.",
+ "19": "Die Fische kennen die Stammgäste vermutlich besser als der Wirt. Sie haben den ganzen Abend Zeit zum Schauen.",
+ "20": "Von oben sieht die Stadt so klein aus. Zu Pferd müsste man in ein paar Minuten beim Bier sein.",
+ "21": "Unter dem Pferd stehen lauter Menschen, die gleich unter all den anderen einen einzigen erkennen werden.",
+ "22": "Die Güterzüge fuhren weiter. Für die Männer von der Schicht war hier die Reise zu Ende.",
+ "23": "Vom ganzen Dom nimmt man an so einem Abend vielleicht nur das Licht in einem einzigen Fenster mit.",
+ "24": "Seit das Pflaster Katzenköpfe heisst, setzt man den Fuss ein wenig vorsichtiger auf."
+};
  const secondary={
   0:[62,0,'Unter der Kuppel'],1:[9,1,'Beim ersten Bier'],6:[21,3,'Der Ertrunkene'],9:[28,0,'Mit Hana'],13:[41,1,'Die Italienerin'],16:[57,2,'Unter dem Weihnachtsbaum'],19:[65,1,'Die Fische']
  };
@@ -38,6 +63,7 @@ const atlas=(()=>{
   by('stopKind').textContent=kind+'   ·   '+(current+1)+' / '+list.length;
   by('czName').textContent=name;by('deName').textContent=de;
   by('fragment').textContent='»'+q+(/[.!?]$/.test(q)?'':' …')+'«';
+  by('fragmentEnd').textContent=placeEndings[id];
   by('chapterLink').href=text(s,p,current);
   const extra=secondary[id],a=by('secondLink');
   a.hidden=!extra;if(extra){a.href=text(extra[0],extra[1],current);a.textContent=extra[2]+' →'}
