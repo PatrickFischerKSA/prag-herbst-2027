@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const album=[
  ['bruecke','Karlsbrücke · Karlův most',$('#prompt').textContent,$('#view').alt],
- ['theater','Nationaltheater · Národní divadlo','Im letzten Licht wird ein Dach zur Bühne. Welchen Ton würdet ihr beim Wechsel vom verschneiten Vordergrund zum goldenen Haus einblenden?','Das Nationaltheater im goldenen Licht über der verschneiten Kleinseite'],
+ ['theater','Nationaltheater · Národní divadlo','Die Sonne erreicht gerade noch das Nationaltheater. Wo liegt schon Schatten? Wie spät könnte es sein?','Das Nationaltheater im goldenen Licht über der verschneiten Kleinseite'],
  ['moldau','Moldau · Vltava','Die Flocken vor der Kamera sind unscharf. Was verschwindet zuerst, wenn es stärker schneit? Beschreibt die nächste Minute ohne ein einziges Farbwort.','Schneeflocken über der Moldau vor der Prager Burg'],
  ['markt','Altstädter Ring · Staroměstské náměstí','Links die Uhr, hinten die Teynkirche. Findet eine Stelle im Gedränge, von der aus man den Chor hören, aber nicht sehen könnte.','Weihnachtsmarkt zwischen Rathausuhr und Teynkirche']
 ];

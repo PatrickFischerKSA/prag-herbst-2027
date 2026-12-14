@@ -88,3 +88,8 @@ header{flex-wrap:wrap;gap:4px;padding:12px 5% 6px}nav{order:3;width:100%;justify
 }
 @media(max-width:520px){body{font-size:16px}.brand{font-size:23px}.book{padding:6px 12px}nav{font-size:14px}.tag{font-size:11px}.steps button{font-size:14px;padding:8px 11px}.heroText p{font-size:17px}.heroText{margin-top:20px}h1{font-size:clamp(72px,20vw,96px)}footer{font-size:14px}.hero{padding-bottom:130px}}
 .weg{display:block;width:100%;max-width:530px;margin:15px 0}
+#autor blockquote{font-size:clamp(31px,3.2vw,50px);line-height:1.18;color:var(--rust)}
+#autor .break>p{max-width:67ch}
+#autor .cols figure img{max-height:480px;object-position:50% 41%}
+#autor .cols:first-of-type figure img{object-position:center}
+#autor .source+small{display:block}
