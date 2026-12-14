@@ -77,12 +77,22 @@ function showFeature(title, source) {
 }
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('watchFilm').onclick = () => showFeature('Drei Haselnüsse für Aschenbrödel', 'https://www.dropbox.com/scl/fi/wxzylqjm3obpkexlft275/Drei-Haseln-sse-f-r-Aschenbr-del.mp4?rlkey=oqaqizvzmkzytm71llx15gx33&raw=1');
-  document.getElementById('watchTrains').onclick = () => showFeature('Liebe nach Fahrplan', 'https://www.dropbox.com/scl/fi/jl1e2garzdreldxu4hm28/Closely-Watched-Trains.m4v?rlkey=50acnnxdn8zego79txkhdd89i&raw=1');
+  const playTrains = () => showFeature('Liebe nach Fahrplan', 'https://www.dropbox.com/scl/fi/jl1e2garzdreldxu4hm28/Closely-Watched-Trains.m4v?rlkey=50acnnxdn8zego79txkhdd89i&raw=1');
+  document.getElementById('watchTrains').onclick = playTrains;
+  document.getElementById('watchTrainsKino').onclick = playTrains;
 });
 </script></div></div>
 <div class="spread"><div><div class="kicker">Moritzburg bei Dresden</div><h3>Schnee aus Fischmehl</h3><p>Auf der Treppe vor dem Schloss soll ein Schuh liegen. Ringsum braucht es Schnee. In Moritzburg fehlt er. Der erste Ersatz fliegt im Wind davon. Der zweite bleibt liegen und stinkt so fürchterlich, dass die Schauspieler protestieren. Dann schneit es doch.</p>
 <p>Davon erzählen die Leute vom Dreh in der MDR-Dokumentation. Die kurze Geschichte mit dem Fischmehl beginnt bei 24:51.</p><a class="ext" target="_blank" rel="noopener noreferrer" href="https://www.ardmediathek.de/video/mdr-dok/50-jahre-aschenbroedel/mdr/Y3JpZDovL21kci5kZS9zZW5kdW5nLzI4MjA0MC80ODA1NTUtNDA1MTYy">Drei Haselnüsse und ein Mythos · MDR ↗</a><a class="ext" target="_blank" rel="noopener noreferrer" href="https://www.ardmediathek.de/video/maerchenreise/drei-haselnuesse-fuer-aschenbroedel/ard/Y3JpZDovL3JhZGlvYnJlbWVuLmRlL2ZlYzI1ZjQ1LTk0NDktNGU1YS1iOTE0LWNiN2E1MzVjZTE1Zi9lcGlzb2RlL3VybjphcmQ6c2hvdzo3M2U3MWMyM2NiMzYyODg5?isChildContent=">Zu den Drehorten · ARD ↗</a></div>
 <div><div class="kicker">Libuše Šafránková & Pavel Trávníček</div><h3>Im Ballsaal</h3><p>«Wer sind Sie?», fragt der Prinz. «Wollen Sie tanzen oder mich ausfragen?» Für die Antwort braucht sie kaum zwei Sekunden. In der Doku bei 14:35 ist der ganze kleine Streit zu sehen.</p><a class="ext" target="_blank" rel="noopener noreferrer" href="https://www.defa-stiftung.de/filme/filme-suchen/drei-haselnuesse-fuer-aschenbroedel/">Szenenfotos aus dem DEFA-Archiv ↗</a><a class="ext" target="_blank" rel="noopener noreferrer" href="https://deutsch.radio.cz/aschenbroedel-ist-50-weihnachtskultfilm-verbindet-tschechen-und-deutsche-8803068">Radio Prag · Die Geschichte des Films ↗</a><a class="ext" href="#radio-2">Den Radiobeitrag hören →</a></div></div>
+<div class="spread"><div><div class="kicker">Ostře sledované vlaky &nbsp; · &nbsp; 1966</div>
+<h3>Liebe nach Fahrplan</h3>
+<button type="button" class="cta" id="watchTrainsKino" aria-haspopup="dialog">▶ &nbsp; Liebe nach Fahrplan ansehen</button>
+<small>1 Std. 33 Min.</small></div>
+<div><div class="kicker">Regie &nbsp; · &nbsp; Jiří Menzel</div>
+<p>Miloš wartet auf den Zug, in dem Máša als Schaffnerin arbeitet. Wie viel Zeit bleibt für einen Kuss, wenn der Fahrplan die Abfahrt bestimmt?</p>
+<p>In Jiří Menzels Verfilmung der Erzählung von Bohumil Hrabal ist der kleine böhmische Bahnhof zugleich ein Ort der ersten Liebe und eine Station für deutsche Militärtransporte.</p>
+<a class="ext" href="#autor">Jaroslav Rudiš und die Eisenbahn →</a></div></div>
 <dialog id="screen"><div class="bar"><span id="clabel"></span><button id="endfilm" aria-label="Film schliessen">×</button></div><div id="projector"></div><a class="ext" id="yt" target="_blank" rel="noreferrer">Auf YouTube öffnen ↗</a></dialog></section>
 <section id="lied" hidden><div class="radio">
 <div class="set"><div class="kicker">U Vystřelenýho oka &nbsp; / &nbsp; Rádio</div>
