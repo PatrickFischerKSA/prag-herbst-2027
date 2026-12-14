@@ -7,3 +7,5 @@ Ein Dezemberabend im U Vystřelenýho oka. Das Glas führt zu Max, der Zettel au
 Die sieben Szenen sind eine freie Nacherzählung nach [Jaroslav Rudiš, Warten am Bahnübergang, Der Tagesspiegel, 30. Dezember 2016](https://www.tagesspiegel.de/kultur/warten-am-bahnubergang-3795157.html). Das illustrierte Lokal ist fiktiv. Fotos, Tonaufnahmen und Quellen sind auf der Website nachgewiesen.
 
 GitHub Pages veröffentlicht den Stammordner auf main. Zum lokalen Öffnen gehören index.html, stil.css, reise.js und media zusammen. Die Geräusche der Kneipe und der Strasse sind lokal vorhanden. Für Radio, Videos und externe Beiträge wird eine Internetverbindung benötigt.
+
+[Heiligabend](https://patrickfischerksa.github.io/prag-herbst-2027/#heiligabend) verbindet das Aquarium in Žižkov mit Jaroslav Rudiš’ «Weihnachten in Prag» (Luchterhand, 2023). Vier freie Szenen und die offizielle Leseprobe des Verlags. Das Buch selbst ist nicht im Repository enthalten.
