@@ -27,7 +27,7 @@ const photos=[
  ['baum','Staré Město','Unter dem Baum','Jemand stimmt «Nesem vám noviny» an. Ein paar Meter weiter, hinter den Buden, singt eine zweite Stimme mit.']
 ];
 function ambient(){
- const outside=active==='heiligabend'&&momentIndex>0||['stadt','reise'].includes(active)&&!(active==='reise'&&place===3);
+ const outside=active==='heiligabend'&&![9,10,11,14,30,31,32,33,65,67,68,69].includes(night[momentIndex].start)||['stadt','reise'].includes(active)&&!(active==='reise'&&place===3);
  const next=outside?'praha':'hospoda';
  if(next!==room){bed.src=asset(next+'.mp3');room=next}
  bed.volume=pos===5&&!reader.hidden&&active==='kneipe'?.11:.38;
@@ -53,7 +53,7 @@ function read(n){
   const par=document.createElement('p');par.textContent=t;p.append(par)
  }
  if(n===5||n===6){
-  const link=document.createElement('a');link.href='#heiligabend';link.className='dec';link.textContent='Dasselbe Aquarium, sieben Jahre später →';p.append(link)
+  const link=document.createElement('a');link.href='#heiligabend-65';link.className='dec';link.textContent='Dasselbe Aquarium, sieben Jahre später →';p.append(link)
  }
  $('#dots').replaceChildren();
  data.titles.forEach((title,i)=>{
@@ -124,79 +124,57 @@ $('#archive').onclick=()=>{
  if(!out.length){$('#archive').textContent='Keine früheren Notizen auf diesem Gerät';return}
  const a=document.createElement('a');a.download='Prag-Notizen.txt';a.href=URL.createObjectURL(new Blob([out.join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
-const night=[
- ['kneipe.png',66,'Žižkov  ·  Unter der Theke',
- 'Der Wirt fährt mit dem Lappen über den Tisch. Von den vier Gläsern bleiben vier helle Ringe. Ein Adventskranz, für einen Augenblick. Dann wischt er noch einmal drüber.',
- 'Max hätte in den Fischen da unten sich und seinen Freund erkannt. Heute sitzt Kafka auf seinem Stuhl. Er beugt sich so weit vor, dass seine Brille fast ans Glas stösst.',
- '«Tote Dichter.»',
- 'Dem Mann mit der Brille nach'],
- ['moldau.jpg',17,'Ein paar Stunden früher  ·  Eisenbahnbrücke',
- 'Mitten auf der Brücke leuchtet ein Kopf im Nebel. Von Nahem sieht man, dass der Mann zu dünn angezogen ist. Er schwitzt.',
- 'Kavka heisst er. Kafka sagen alle. Er sortiert bei der Post die Briefe. Früher, erzählt er, konnte ein Kollege die Liebesbriefe schon an der Marke erkennen.',
- 'Von Smíchov her rollt ein Zug über die Brücke. Jetzt kann man sehen, wie rot die Ohren des Mannes sind.',
- 'Den Gleisen entlang'],
- ['bruecke.jpg',63,'Praha hlavní nádraží  ·  Unter der Kuppel',
- 'Von unten klingt es, als hätte jemand im leeren Bahnhof ein Radio stehen lassen. Auf der Rolltreppe hört man dann, wie die Sängerin zwischen zwei Zeilen Luft holt.',
- 'Oben steht Mária neben Jozef am Keyboard. Ein Mann in Eisenbahneruniform schiebt einen Gepäckwagen durch die Leute. Wer eine Weile hier wohnt, erkennt das Christkind auch in Uniform.',
- 'Jára sucht in der Menge nach seinem Vater.',
- 'Noch einmal sechs sein'],
- ['theater.jpg',6,'Am Bahnsteig  ·  Ein paar Tage vor Weihnachten',
- '«Das erste Mal im Leben ging ich am Prager Hauptbahnhof verloren.»',
- 'Der Vater hat beide Hände voll. In der einen das Bier, in der anderen die Kofola für den Buben. Er kann niemanden am Ärmel festhalten. Er muss warten, bis sich jemand nach ihm umdreht.',
- 'Und während er den Bahnsteig auf und ab läuft, darf er keinen Tropfen verschütten. Der Bub hat ja Durst.',
- 'Zurück an den Tisch']
-];
+const night=JSON.parse($('#winterbook').textContent);
+const volume=$('#volume'),picker=$('#leavesMenu');
 let momentIndex=0;
+night.forEach(({pics, start},i)=>{
+ const place=({5:'Hauptbahnhof · Anfang',17:'Eisenbahnbrücke',62:'Unter der Kuppel',65:'Im Ausgeschossenen Auge',70:'Am Bahnsteig'})[start];
+ picker.add(new Option((i+1)+' · '+(place||pics[0][1]),i))
+});
 function december(n){
  momentIndex=n;
- const [pic,page,where,...lines]=night[n];
- if($('#passageLink')){
-  $('#passageLink').hidden=page===6;
-  $('#passageLink').href='Weihnachten-in-Prag.pdf#page='+page;
- }
- $('#nightpic').src=asset(pic);
- $('#heiligabend').dataset.scene=n;
- $('#when').textContent=where;
- $('#later').textContent=lines.pop()+' →';
+ const {pics,lines,start}=night[n];
+ picker.value=n;
+ $('#passageLink').href='Weihnachten-in-Prag.pdf#page='+lines[0][0];
+ $('#passageLink').hidden=n===0;
  $('#earlier').disabled=!n;
- $('#murmur').replaceChildren(...lines.map(t=>{
-  const p=document.createElement('p');p.textContent=t;if(t.startsWith('«'))p.className='spoken';return p
+ $('#later').textContent=n===night.length-1?'In die Kneipe →':'Weiter →';
+ $('#folio').textContent=(n+1)+' / '+night.length;
+ $('#murmur').replaceChildren(...lines.map(([,line])=>{
+  const p=document.createElement('p');p.textContent=line;return p
  }));
- ambient();
+ $('#prints').replaceChildren(...pics.map(([file,alt])=>{
+  const button=document.createElement('button'),img=new Image();
+  img.src=file;img.alt=alt;button.append(img);
+  button.setAttribute('aria-label',alt+' · vergrössern');
+  button.onclick=()=>{$('#enlarged').replaceChildren(img.cloneNode());volume.showModal()};
+  return button
+ }));
+ $('#prints').classList.toggle('pair',pics.length>1);
+ for(const a of all('#stops a'))a.toggleAttribute('data-here',a.hash===(n?'#heiligabend-'+start:'#heiligabend'));
+ ambient()
 }
-$('#earlier').onclick=()=>december(momentIndex-1);
-$('#later').onclick=()=>{if(momentIndex===night.length-1){momentIndex=0;location.hash='kneipe'}else december(momentIndex+1)};
-const volume=$('#volume');
-let leaf=1,leaves;
-function flip(n){
- if(!leaves)leaves=JSON.parse($('#leaves').textContent);
- leaf=Math.max(1,Math.min(leaves.length,n));
- const img=document.createElement('img');img.src=leaves[leaf-1];img.alt='Weihnachten in Prag · Blatt '+leaf;
- $('#paper').replaceChildren(img);$('#paper').scrollTop=0;
- $('#folio').textContent=leaf+' / '+leaves.length;
- $('#leftleaf').disabled=leaf===1;$('#rightleaf').disabled=leaf===leaves.length
+function turn(n){
+ if(n>=night.length){location.hash='kneipe';return}
+ if(n<0)return;
+ history.replaceState(null,'',n?'#heiligabend-'+night[n].start:'#heiligabend');
+ december(n);window.scrollTo(0,0);
 }
-if(volume){
- $('#readStart').onclick=()=>{volume.showModal();flip(6)};
- $('#firstleaf').onclick=()=>flip(1);$('#leftleaf').onclick=()=>flip(leaf-1);$('#rightleaf').onclick=()=>flip(leaf+1);
-$('#openbook').onclick=()=>{
- volume.showModal();
- flip(night[momentIndex][1]);
-};
-$('#shut').onclick=()=>volume.close();
-volume.onclose=()=>$('#paper').replaceChildren();
-
-}
+picker.onchange=()=>turn(Number(picker.value));
+$('#earlier').onclick=()=>turn(momentIndex-1);
+$('#later').onclick=()=>turn(momentIndex+1);
+$('#volume').onclick=()=>volume.close();
 function route(){
  if(volume?.open)volume.close();
  const id=location.hash.slice(1),atTable=['text','fische'].includes(id);
- active=['heiligabend','stadt','reise','lied','autor','film'].includes(id)?id:/^radio-[0-5]$/.test(id)?'lied':'kneipe';
+ const selected=night.findIndex(item=>id==='heiligabend-'+item.start);
+ active=selected>=0?'heiligabend':['heiligabend','stadt','reise','lied','autor','film'].includes(id)?id:/^radio-[0-5]$/.test(id)?'lied':'kneipe';
  for(const el of all('section'))el.hidden=el.id!==active;
  for(const a of all('nav a'))a.hash==='#'+active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  reader.hidden=!atTable;$('#welcome').hidden=atTable;
  if(active!=='lied')player.pause();
  if(atTable)read(id==='fische'?5:pos);
- if(active==='heiligabend')december(momentIndex);
+ if(active==='heiligabend')december(Math.max(0,selected));
  if(active==='reise')draw(true,place);
  if(active==='stadt')draw(false,view);
  if(active==='lied'){sound=false;if(id.startsWith('radio-'))tune(Number(id.slice(-1)),true);else if(channel===-1)tune(0)}
@@ -206,14 +184,12 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{
- if(volume?.open&&leaves&&['ArrowLeft','ArrowRight'].includes(e.key))flip(leaf+(e.key==='ArrowRight'?1:-1));
- if($('dialog[open]')||e.target.tagName==='INPUT')return;
+ if($('dialog[open]')||['INPUT','SELECT'].includes(e.target.tagName))return;
  if(e.key==='Escape'&&!reader.hidden)location.hash='kneipe';
  const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!dir)return;
- if(active==="heiligabend")december(Math.min(night.length-1,Math.max(0,momentIndex+dir)));
+ if(active==="heiligabend")turn(Math.min(night.length-1,Math.max(0,momentIndex+dir)));
  else if(!reader.hidden)read(Math.max(0,Math.min(6,pos+dir)));
  else if(active==='reise')draw(true,Math.min(3,Math.max(0,place+dir)));
  else if(active==='stadt')draw(false,view+dir)
 });
-if(document.getElementById('leaves')&&!location.hash)location.hash='heiligabend';
 route();
