@@ -65,6 +65,7 @@ function read(n){
  ending.className='nachklang';
  ending.setAttribute('aria-label','Ergänzung zur Szene');
  ending.textContent=tableEndings[n];p.append(ending);
+ pragerNotizen.attach(ending,'bier',n,data.titles[n]);
  if(n===5||n===6){
   const link=document.createElement('a');link.href='#heiligabend-65';link.className='dec';link.textContent='Dasselbe Aquarium, sieben Jahre später →';p.append(link)
  }
@@ -89,6 +90,7 @@ function draw(w,i){
  const [pic,locationName,head,copy,action]=items[i];
  const img=$(w?'#streetphoto':'#snowphoto');img.src=asset(pic+(pic==='kneipe'?'.png':'.jpg'));img.alt=locationName;
  $(w?'#place':'#winterplace').textContent=locationName;$(w?'#corner':'#viewname').textContent=head;$(w?'#streettext':'#wintertext').textContent=copy;
+ pragerNotizen.attach($(w?'#streettext':'#wintertext'),w?'weg':'winter',pic,head);
  if(w){$('#ahead').textContent=action+' →';$('#goback').disabled=i===0}
  const el=$(w?'#walks':'#photos');el.replaceChildren();
  items.forEach(([file,loc],n)=>{
@@ -111,6 +113,7 @@ function tune(i,start=false){
  channel=(i+names.length)%names.length;player.pause();
  const [name,,time,description,label]=names[channel];
  $('#song').textContent=name;$('#description').textContent=description;
+ pragerNotizen.attach($('#err'),'radio',channel,name);
  player.src=$('#direct').href=data.tracks[channel][0];$('#record').href=data.tracks[channel][1];$('#record').textContent=label+' ↗';
  $('#needle').style.left=(8+channel*16.7)+'%';$('#clock').textContent=time;$('#seek').value=0;
  all('#choices button').forEach((b,j)=>b.setAttribute('aria-pressed',String(channel===j)));
@@ -195,6 +198,7 @@ function december(n){
  const {pics,lines,start}=night[n];
  picker.value=n;
  $('#murmurEnd').textContent=nightEndings[start];
+ pragerNotizen.attach($('#murmurEnd'),'buch',start,picker.options[n].text);
  $('#passageLink').href='Weihnachten-in-Prag.pdf#page='+lines[0][0];
  $('#passageLink').hidden=n===0;
  $('#earlier').disabled=!n;
@@ -254,7 +258,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{
- if($('dialog[open]')||['INPUT','SELECT'].includes(e.target.tagName))return;
+ if($('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
  if(e.key==='Escape'&&!reader.hidden)location.hash='kneipe';
  const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!dir)return;
  if(active==='karte')atlas.step(dir);

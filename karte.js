@@ -64,6 +64,7 @@ const atlas=(()=>{
   by('czName').textContent=name;by('deName').textContent=de;
   by('fragment').textContent='»'+q+(/[.!?]$/.test(q)?'':' …')+'«';
   by('fragmentEnd').textContent=placeEndings[id];
+  pragerNotizen.attach(by('fragmentEnd'),'karte',id,de);
   by('chapterLink').href=text(s,p,current);
   const extra=secondary[id],a=by('secondLink');
   a.hidden=!extra;if(extra){a.href=text(extra[0],extra[1],current);a.textContent=extra[2]+' →'}

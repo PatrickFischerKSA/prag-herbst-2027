@@ -211,3 +211,36 @@ body:has(#volume[open]){overflow:hidden}
 .nachklang{max-width:52ch;margin:1.1em 0;color:#efcf9d;font:italic clamp(18px,1.32vw,23px)/1.5 Georgia,serif;hyphens:auto}
 #page .nachklang{font-size:clamp(18px,1.29vw,24px)}
 #fragmentEnd{font-size:clamp(17px,1.18vw,21px);margin:0 0 1em}
+
+/* Schreibplätze */
+.stift{display:flex;align-items:center;gap:.55em;color:#f2d19b;font:600 14px/1.35 Man,Arial,sans-serif;min-height:42px;margin:8px 0 14px;text-align:left;pointer-events:auto}
+.stift:hover,.stift.beschrieben{color:#fff0c9;text-decoration:underline;text-underline-offset:4px}
+.stift svg{flex:none}
+.stift[data-kind=bier]::before{content:"";width:32px;height:32px;border-radius:50%;border:2px solid #d3b07b;background:radial-gradient(circle,#245248 0 12%,#f2d7a2 13% 44%,#376455 45% 49%,#f2d7a2 50% 58%,#376455 59% 65%,#eed29b 66%);transform:rotate(-9deg);box-shadow:1px 3px 4px #0007}
+.stift[data-kind=bier] svg{margin-left:-31px;margin-right:5px;color:#173f32;fill:#efdbb0}
+#welcome .stift{margin:-12px 0 14px;text-shadow:0 1px 5px #000}
+.story .stift{text-shadow:0 1px 4px #000}
+#zettel,#sammlung{color-scheme:light;color:#193f38;background:#f4e5c7;border:0;box-shadow:0 14px 62px #0008;border-radius:6px;max-height:90dvh}
+#zettel{width:min(92vw,470px);padding:clamp(20px,5vw,38px);background:linear-gradient(110deg,#fff6df66,transparent 60%,#8751230a),#f2e3c4}
+#zettel[data-kind=bier]{border-radius:12%;outline:5px double #265246;outline-offset:-12px;background:radial-gradient(circle at 74% 26%,transparent 0 24%,#97562b18 24.5% 24.9%,transparent 25.6%),repeating-linear-gradient(25deg,#87512b06 0 1px,transparent 1px 4px),#edd6ab;padding:clamp(26px,6vw,44px)}
+#papierart,#stempel{font:bold 11px/1.4 Man,sans-serif;text-transform:uppercase;letter-spacing:.15em;color:#85502f}
+#stempel{display:none}
+#zettel[data-kind=bier] #stempel{display:block;text-align:center;margin:0 0 13px;color:#225146}
+#zettel[data-kind=bier] #stempel:before,#zettel[data-kind=bier] #stempel:after{content:' ✦ ';color:#8b4c2f}
+#zettel:is([data-kind=kino],[data-kind=weg]) #papierart{border-bottom:2px dashed #966c4677;padding-bottom:10px}
+#zettel[data-kind=buch]{border-left:8px solid #a44832}
+#zettel:is([data-kind=karte],[data-kind=winter]) #papierart{border-right:3px double #914531}
+#zettel h2,#sammlung h2{font:clamp(24px,4vw,33px)/1.12 DM,Georgia,serif;margin:6px 0 16px;overflow-wrap:anywhere}
+#gedanke{width:100%;display:block;box-sizing:border-box;resize:vertical;min-height:96px;height:clamp(128px,26dvh,224px);color:#183c53;font:italic 19px/32px Georgia,serif;background:repeating-linear-gradient(transparent 0 31px,#73593750 31px 32px) local;border:none;padding:0 2px;border-radius:0}
+#gedanke::placeholder{color:#675940;opacity:1}
+#zettel :focus-visible,#sammlung :focus-visible{outline:2px solid #95643d}
+#tinte,#lokal{font:13px/1.45 Man,sans-serif;color:#554831;margin:13px 0}
+.papierFuss{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font:bold 14px Man,sans-serif}
+.papierFuss button{min-height:42px}
+.papierFuss button:last-child{background:#1c483f;color:#fff4d8;border-radius:30px;padding:10px 20px}
+#sammlung{padding:clamp(20px,5vw,40px);width:min(92vw,620px)}
+#blaetter{margin:20px 0;max-height:46dvh;overflow:auto}
+#blaetter button{width:100%;display:block;text-align:left;border-top:1px solid #29534255;padding:14px 5px;overflow-wrap:anywhere;font-size:14px}
+#blaetter button:hover{background:#fff4}
+#blaetter span{display:block;white-space:pre-wrap;font:italic 18px/1.5 Georgia,serif;color:#183c53;margin-top:4px}
+@media(max-width:540px){#zettel[data-kind=bier]{border-radius:30px}#stempel{letter-spacing:.08em}#welcome .stift{margin:0 0 10px}}
