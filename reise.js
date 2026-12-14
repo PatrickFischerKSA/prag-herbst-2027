@@ -148,7 +148,11 @@ const night=[
 let momentIndex=0;
 function december(n){
  momentIndex=n;
- const [pic,,where,...lines]=night[n];
+ const [pic,page,where,...lines]=night[n];
+ if($('#passageLink')){
+  $('#passageLink').hidden=page===6;
+  $('#passageLink').href='Weihnachten-in-Prag.pdf#page='+page;
+ }
  $('#nightpic').src=asset(pic);
  $('#heiligabend').dataset.scene=n;
  $('#when').textContent=where;
@@ -171,22 +175,19 @@ function flip(n){
  $('#folio').textContent=leaf+' / '+leaves.length;
  $('#leftleaf').disabled=leaf===1;$('#rightleaf').disabled=leaf===leaves.length
 }
-if($('#firstleaf')){
- $('#firstleaf').onclick=()=>flip(1);$('#leftleaf').onclick=()=>flip(leaf-1);$('#rightleaf').onclick=()=>flip(leaf+1)
-}
+if(volume){
+ $('#readStart').onclick=()=>{volume.showModal();flip(6)};
+ $('#firstleaf').onclick=()=>flip(1);$('#leftleaf').onclick=()=>flip(leaf-1);$('#rightleaf').onclick=()=>flip(leaf+1);
 $('#openbook').onclick=()=>{
  volume.showModal();
- if($('#firstleaf'))flip(night[momentIndex][1]);
- else{
- const frame=document.createElement('iframe');frame.title='Weihnachten in Prag · Leseprobe von Luchterhand';
- frame.src=$('#externalBook').href;$('#paper').replaceChildren(frame)
- }
+ flip(night[momentIndex][1]);
 };
 $('#shut').onclick=()=>volume.close();
 volume.onclose=()=>$('#paper').replaceChildren();
 
+}
 function route(){
- if(volume.open)volume.close();
+ if(volume?.open)volume.close();
  const id=location.hash.slice(1),atTable=['text','fische'].includes(id);
  active=['heiligabend','stadt','reise','lied','autor','film'].includes(id)?id:/^radio-[0-5]$/.test(id)?'lied':'kneipe';
  for(const el of all('section'))el.hidden=el.id!==active;
@@ -204,7 +205,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{
- if(volume.open&&leaves&&['ArrowLeft','ArrowRight'].includes(e.key))flip(leaf+(e.key==='ArrowRight'?1:-1));
+ if(volume?.open&&leaves&&['ArrowLeft','ArrowRight'].includes(e.key))flip(leaf+(e.key==='ArrowRight'?1:-1));
  if($('dialog[open]')||e.target.tagName==='INPUT')return;
  if(e.key==='Escape'&&!reader.hidden)location.hash='kneipe';
  const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!dir)return;

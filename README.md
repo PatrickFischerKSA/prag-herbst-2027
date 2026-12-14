@@ -8,4 +8,4 @@ Die sieben Szenen sind eine freie Nacherzählung nach [Jaroslav Rudiš, Warten a
 
 GitHub Pages veröffentlicht den Stammordner auf main. Zum lokalen Öffnen gehören index.html, stil.css, reise.js und media zusammen. Die Geräusche der Kneipe und der Strasse sind lokal vorhanden. Für Radio, Videos und externe Beiträge wird eine Internetverbindung benötigt.
 
-[Heiligabend](https://patrickfischerksa.github.io/prag-herbst-2027/#heiligabend) verbindet das Aquarium in Žižkov mit Jaroslav Rudiš’ «Weihnachten in Prag» (Luchterhand, 2023). Vier freie Szenen und die offizielle Leseprobe des Verlags. Das Buch selbst ist nicht im Repository enthalten.
+[Heiligabend](https://patrickfischerksa.github.io/prag-herbst-2027/#heiligabend) verbindet das Aquarium in Žižkov mit Jaroslav Rudiš’ «Weihnachten in Prag» (Luchterhand, 2023). [Originaltext als PDF](Weihnachten-in-Prag.pdf#page=6) · Der zweite Link im jeweiligen Abschnitt führt direkt zur passenden Buchseite.

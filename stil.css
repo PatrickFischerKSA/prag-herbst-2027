@@ -161,3 +161,5 @@ body:has(#volume[open]){overflow:hidden}
  #heiligabend[data-scene="0"] #nightpic{transform-origin:30% 95%;transform:scale(1.56);object-position:36% center}
  #later{font-size:14px}
 }
+
+#passageLink,#readStart + #openbook{display:inline-block;margin:6px 0 4px;font:14px/1.6 Man,Arial,sans-serif;color:#f7e8ce;text-decoration:underline;text-underline-offset:3px}
