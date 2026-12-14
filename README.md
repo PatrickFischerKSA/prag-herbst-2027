@@ -4,7 +4,7 @@
 
 Ein Dezemberabend im U Vystřelenýho oka. Das Glas führt zu Max, der Zettel auf dem Tisch zu Jaroslav Rudiš, das Fenster hinaus nach Žižkov. Im Radio laufen tschechische Weihnachtslieder und Gespräche aus dem Archiv von Radio Prag. Im Kino läuft der Trailer zu «Drei Haselnüsse für Aschenbrödel».
 
-Die sieben Szenen sind eine freie Nacherzählung nach [Jaroslav Rudiš, Warten am Bahnübergang, Der Tagesspiegel, 30. Dezember 2016](https://www.tagesspiegel.de/kultur/warten-am-bahnubergang-3795157.html). Das illustrierte Lokal ist fiktiv. Fotos, Tonaufnahmen und Quellen sind auf der Website nachgewiesen.
+Die sieben Szenen sind eine freie Nacherzählung nach [Jaroslav Rudiš, Warten am Bahnübergang, Der Tagesspiegel, 30. Dezember 2016](https://www.tagesspiegel.de/kultur/warten-am-bahnubergang-3795157.html). [Vollständiger Originaltext als werbefreie PDF](Warten-am-Bahnuebergang.pdf). Das illustrierte Lokal ist fiktiv. Fotos, Tonaufnahmen und Quellen sind auf der Website nachgewiesen.
 
 GitHub Pages veröffentlicht den Stammordner auf main. Zum lokalen Öffnen gehören index.html, stil.css, reise.js und media zusammen. Die Geräusche der Kneipe und der Strasse sind lokal vorhanden. Für Radio, Videos und externe Beiträge wird eine Internetverbindung benötigt.
 

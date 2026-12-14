@@ -163,3 +163,8 @@ body:has(#volume[open]){overflow:hidden}
 }
 
 #passageLink,#readStart + #openbook{display:inline-block;margin:6px 0 4px;font:14px/1.6 Man,Arial,sans-serif;color:#f7e8ce;text-decoration:underline;text-underline-offset:3px}
+
+#credit .original{margin:0 0 4px;text-decoration:none}
+#credit .original:hover{text-decoration:underline}
+#credit>div{margin-top:6px}
+#welcome .original + .dec{margin-top:8px}

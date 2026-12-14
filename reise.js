@@ -45,6 +45,7 @@ $('#sound').onclick=()=>{
  ambient()
 };
 function read(n){
+ if($('#originalPage'))$('#originalPage').hidden=n<3;
  pos=n;const p=$('#page');p.replaceChildren();
  $('#byline').textContent=data.private?'Jaroslav Rudiš':'Warten am Bahnübergang';
  const heading=document.createElement('h2');heading.textContent=data.titles[n];p.append(heading);
