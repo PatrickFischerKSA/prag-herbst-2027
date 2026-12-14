@@ -244,3 +244,15 @@ body:has(#volume[open]){overflow:hidden}
 #blaetter button:hover{background:#fff4}
 #blaetter span{display:block;white-space:pre-wrap;font:italic 18px/1.5 Georgia,serif;color:#183c53;margin-top:4px}
 @media(max-width:540px){#zettel[data-kind=bier]{border-radius:30px}#stempel{letter-spacing:.08em}#welcome .stift{margin:0 0 10px}}
+
+#sammlung #blaetter{max-height:32dvh;margin:12px 0}
+#buchExport{border-block:1px solid #29534255;margin:0 0 10px;padding:13px 0;display:grid;gap:8px}
+#buchExport label{font:bold 14px Man,sans-serif}
+#buchExport label span{font-weight:400}
+#buchName{background:#fffaf0;border:1px solid #907352;border-radius:5px;padding:9px 11px;color:#193f38;font:16px Man,sans-serif;width:100%;min-width:0}
+#buchPDF{background:#19483e;color:#fff4d8;font:bold 15px/1.4 Man,sans-serif;border-radius:6px;padding:12px 10px}
+#buchPDF:hover{background:#27594f}
+#buchStatus{font:14px/1.45 Man,sans-serif}
+#buchStatus:empty{display:none}
+#buchStatus a{color:#24473e}
+#sammlung .papierFuss button:last-child{background:transparent;color:#193f38;padding:8px 0}

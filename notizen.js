@@ -29,9 +29,14 @@ const pragerNotizen = (() => {
   try {
     for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) load(key.slice(prefix.length));
   } catch {blocked = true}
+  const revisit = {
+    bier:'Den Bierdeckel umdrehen', buch:'Am Rand weiterlesen', karte:'Die Postkarte umdrehen',
+    radio:'Die Hülle umdrehen',kino:'Die Kinokarte umdrehen',autor:'Am Rand weiterlesen',
+    weg:'Den Fahrschein umdrehen',winter:'Die Postkarte umdrehen'
+  };
   function label(button) {
     const {key,kind,title} = button.dataset;
-    const wording = records.has(key) ? 'Meine Notiz lesen' : kinds[kind][2];
+    const wording = records.has(key) ? revisit[kind] : kinds[kind][2];
     if(button.textContent===wording && button.getAttribute('aria-label')===wording+' · '+title)return;
     button.innerHTML = pencil;
     button.append(document.createTextNode(wording));
@@ -40,7 +45,7 @@ const pragerNotizen = (() => {
   }
   function refresh() {
     document.querySelectorAll('.stift').forEach(label);
-    by('meineNotizen').textContent = 'Meine Notizen'+(records.size?' ('+records.size+')':'');
+    by('meineNotizen').textContent = 'Was von Prag bleibt'+(records.size?' ('+records.size+')':'');
   }
   function attach(after,kind,id,title) {
     let button = after.nextElementSibling;
@@ -91,7 +96,9 @@ const pragerNotizen = (() => {
   function render(){
     list.replaceChildren();
     by('mitnehmen').disabled=!records.size;
-    by('lokal').textContent=blocked||unsaved.size?'Speichern nicht zuverlässig möglich. Sichere deine Notizen als Text.':'Die Notizen bleiben in diesem Browserprofil. Wer es mitbenutzt, kann sie lesen. Leere einen Eintrag, um ihn zu entfernen.';
+    by('buchExport').hidden=!records.size;
+    by('buchStatus').textContent='';
+    by('lokal').textContent=blocked||unsaved.size?'Speichern nicht zuverlässig möglich. Sichere deine Notizen als Text.':'Was du hier schreibst, bleibt in diesem Browserprofil. Wer es mitbenutzt, kann mitlesen. Leere einen Eintrag, um ihn zu entfernen.';
     if(!records.size)list.textContent='Hier ist noch Platz. Über den kleinen Stift bei jeder Episode kannst du etwas festhalten.';
     for(const r of entries()){
       const b=document.createElement('button'), heading=document.createElement('strong'), line=document.createElement('span');
@@ -106,11 +113,33 @@ const pragerNotizen = (() => {
   by('meineNotizen').onclick=showList;
   by('alleZettel').onclick=()=>{paper.close();if(!collection.open)showList()};
   by('zuklappen').onclick=()=>collection.close();
+  by('buchPDF').onclick=async()=>{
+    if(!records.size)return;
+    const btn=by('buchPDF'),message=by('buchStatus');
+    btn.disabled=true;
+    message.textContent='Die Seiten werden gesetzt …';
+    try{
+      const rows=entries().reverse().map(r=>({...r,place:kinds[r.kind][0]}));
+      const pdf=await reisebuch.create(rows,by('buchName').value.trim());
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(pdf);
+      link.download='Was-von-Prag-bleibt.pdf';
+      link.textContent='PDF noch einmal öffnen';
+      link.target='_blank';link.rel='noopener';
+      message.replaceChildren(link);link.click();
+      link.removeAttribute('download');
+      const url=link.href;
+      setTimeout(()=>{URL.revokeObjectURL(url);link.remove()},120000);
+    }catch{
+      message.textContent='Das PDF konnte nicht erstellt werden. Bitte prüfe die Verbindung und versuche es erneut. Du kannst den Text auch unten sichern.';
+    }finally{btn.disabled=false}
+  };
+  collection.addEventListener('close',()=>{by('buchName').value=''});
   by('mitnehmen').onclick=()=>{
     const text=entries().reverse().map(r=>kinds[r.kind][0]+' · '+r.title+'\n'+r.text).join('\n\n');
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob(['\uFEFFPrag im Advent · Meine Notizen\n\n',text],{type:'text/plain;charset=utf-8'}));
-    a.download='Prag-meine-Notizen.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    a.href=URL.createObjectURL(new Blob(['\uFEFFWas von Prag bleibt\n\n',text],{type:'text/plain;charset=utf-8'}));
+    a.download='Was-von-Prag-bleibt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   };
   window.addEventListener('storage',e=>{
     if(!e.key){for(const key of records.keys())load(key)}
