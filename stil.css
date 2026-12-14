@@ -1,0 +1,90 @@
+@font-face{font-family:Man;src:url(media/font0.ttf);font-display:swap}
+@font-face{font-family:Man;src:url(media/font3.ttf);font-weight:bold;font-display:swap}
+@font-face{font-family:DM;src:url(media/font20.ttf);font-display:swap}
+*{box-sizing:border-box}
+:root{--night:#0f2434;--cream:#faf7ef;--rust:#96391f;--gold:#ffca7b}
+body{background:var(--cream);color:var(--night);font:17px/1.66 Man,Arial,sans-serif;margin:0}
+[hidden]{display:none!important}
+a{color:var(--rust);text-underline-offset:4px}
+a:hover,summary:hover{opacity:.8}
+button,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{background:none;border:1px solid #94a1a7;border-radius:24px;padding:8px 15px}
+button:hover,button[aria-pressed=true]{background:var(--night);color:white}
+header,nav,.brand,footer,.controls,.steps{display:flex;align-items:center}
+header,footer{background:var(--night);color:white;padding:0 5%;justify-content:space-between;gap:20px;font-size:15px}
+header{min-height:78px}
+header a,footer a,.go{color:inherit;text-decoration:none}
+.brand{font:27px DM;gap:7px;white-space:nowrap}
+.brand i,.brand svg,footer a,.book,header a[aria-current]{color:var(--gold)}
+nav{gap:clamp(15px,2.4vw,46px);white-space:nowrap;overflow:auto;scrollbar-width:none}
+nav a{padding:8px 0;border-bottom:2px solid transparent}
+nav a[aria-current]{border-color:var(--gold)}
+.book{white-space:nowrap;border:1px solid #ffffff60;padding:7px 16px;border-radius:24px}
+.hero,.banner,.scene{position:relative;isolation:isolate;color:white;background:#183042}
+.hero,.banner{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:4vw 8vw}
+.hero{min-height:clamp(620px,83svh,940px);padding-bottom:110px}
+.hero img,.banner img,.scene img,.hero:before,.banner:before,.scene:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:before,.banner:before,.scene:before{content:"";z-index:-1;background:linear-gradient(90deg,#05182be6,transparent 77%),linear-gradient(0deg,#031a2cd6,transparent 35%)}
+.hero img{object-position:50% 55%}
+h1,h2,h3,blockquote,.lead{font:normal 1em/1.07 DM,Georgia,serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(5rem,9.7vw,10rem);line-height:.94;letter-spacing:-.04em;margin:24px 0;color:var(--cream)}
+.heroText p{font-size:clamp(18px,1.5vw,23px);max-width:415px;margin:0 0 28px;line-height:1.5}
+.tag,.controls,.scene div,figcaption,small{font:bold 13px/1.55 Man,Arial,sans-serif}
+.tag{text-transform:uppercase;color:var(--rust);letter-spacing:.16em}
+.hero .tag,.banner .tag{color:var(--gold)}
+.go{display:inline-flex;gap:24px;align-items:center;font-size:16px;font-weight:bold;background:var(--gold);color:var(--night);padding:13px 24px;border-radius:32px;margin:12px 0;border:0}
+.controls{position:absolute;left:8vw;right:8vw;bottom:32px;gap:10px}
+.controls button{border-color:#ffffffaa;font:22px Arial;padding:0;height:45px;width:45px}
+#count{letter-spacing:2px;margin:0 12px}
+#caption{margin-left:auto;font-weight:400;font-size:15px;text-align:right}
+.wrap{width:min(86%,1180px);margin:auto;padding:clamp(42px,5vw,90px) 0;min-height:65vh}
+h2{font-size:clamp(44px,5.4vw,90px);letter-spacing:-.036em;margin:16px 0 42px}
+h3{font-size:clamp(27px,2.3vw,40px);margin:24px 0 16px}
+h3:first-child{margin-top:0}
+.lead{font-size:clamp(24px,2vw,34px);line-height:1.26;margin:0 0 20px}
+.cols,.walk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6vw}
+.break{border-top:1px solid #afafa7;margin-top:44px;padding-top:44px}
+figure{margin:0 0 25px}
+figure img{width:100%;max-height:75vh;object-fit:cover;display:block}
+figcaption,small{font-weight:400;color:#475762;margin-top:9px}
+.source{display:block;border-bottom:1px solid #b2b9b7;text-decoration:none;padding:13px 0;font-size:16px;font-weight:bold}
+.source:hover{text-decoration:underline}
+.paper,.audio{padding:clamp(20px,3vw,55px);background:#e4eceb;align-self:start}
+blockquote{font-size:clamp(36px,4.4vw,65px);margin:30px 0}
+.task button,.steps button{font-size:15px;margin:0 5px 7px 0}
+.task p{font-size:16px;color:#405866}
+details{padding:14px 0}
+summary,label{font-weight:bold}
+summary{margin-bottom:6px}
+textarea{display:block;font-weight:400;color:#17364d;width:100%;border:1px solid #9da9a9;background:#fffdf9;padding:14px;margin:12px 0 18px;border-radius:6px;resize:vertical}
+label{display:block;margin-top:24px}
+.audio{padding:20px;margin:22px 0 6px}
+audio{display:block;width:100%;margin:12px 0 0}
+.audio a{font-size:13px}
+.audio small{display:block;margin:0}
+.banner{min-height:420px}
+.banner h2{margin-bottom:0}
+.banner p{font-size:14px}
+.walk{gap:0;grid-template-columns:46% 54%}
+.walkText{padding:4vw 6vw 3vw 5vw}
+.walkText h2{font-size:clamp(45px,4.8vw,78px);margin-bottom:18px}
+.scene{height:calc(100svh - 50px);min-height:600px;position:sticky;top:0}
+.scene:before{background:linear-gradient(0deg,#091923b5,transparent 25%)}
+.scene div{position:absolute;bottom:25px;left:6%;font-size:15px}
+.steps{flex-wrap:wrap;gap:4px;margin:20px 0}
+#entries{margin:32px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#entries p{padding-bottom:16px;border-bottom:1px solid #abc}
+footer{padding:28px 7%;align-items:start;flex-wrap:wrap}
+footer details{max-width:560px;padding:0;font-size:14px}
+@media(max-width:900px){
+header{flex-wrap:wrap;gap:4px;padding:12px 5% 6px}nav{order:3;width:100%;justify-content:space-between}
+.cols,.walk{grid-template-columns:100%}.walkText{padding:32px 7%}.scene{position:relative;height:54svh;min-height:300px}.scene img{object-position:50% 59%}
+.hero{min-height:clamp(580px,80svh,750px)}.hero img{object-position:58% center}
+.hero:before{background:linear-gradient(0deg,#06182bee,#071e3370 80%,#06182b77)}
+.heroText{margin-top:55px}.heroText p{max-width:350px}.hero .tag{color:#ffe1b5}
+.controls{flex-wrap:wrap;bottom:18px}#caption{width:100%;text-align:left;font-size:13px}
+.hero,.banner{padding-left:6%;padding-right:6%}.wrap{width:88%}h2{margin-bottom:28px}.banner{min-height:360px}.banner:before{background:#041b3090}
+}
+@media(max-width:520px){body{font-size:16px}.brand{font-size:23px}.book{padding:6px 12px}nav{font-size:14px}.tag{font-size:11px}.steps button{font-size:14px;padding:8px 11px}.heroText p{font-size:17px}.heroText{margin-top:20px}h1{font-size:clamp(72px,20vw,96px)}footer{font-size:14px}.hero{padding-bottom:130px}}
+.weg{display:block;width:100%;max-width:530px;margin:15px 0}
