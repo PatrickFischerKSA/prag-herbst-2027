@@ -16,7 +16,99 @@ const reisebuch = (() => {
     for(let i=0;i<bytes.length;i+=8192)str+=String.fromCharCode(...bytes.subarray(i,i+8192));
     return btoa(str);
   }
-  async function create(notes,owner){
+  function pictures(){
+    const books=JSON.parse(document.getElementById('winterbook').textContent);
+    const links=Array.from(document.querySelectorAll('#credits a'));
+    const link=part=>links.find(a=>a.href.includes(part))?.href;
+    const files={
+      bruecke:['Karlův most','Davit Magaltadze · Pexels','6621982'],
+      markt:['Staroměstské náměstí','helen1 · Pexels','5842627'],
+      theater:['Am Nationaltheater','kennymax · Pexels','14000241'],
+      moldau:['Die Moldau im Schnee','helen1 · Pexels','14848388'],
+      baum:['Unter dem Weihnachtsbaum','Masood Aslami · Pexels','15022214'],
+      schloss:['Schloss Moritzburg','osmifotografie · Pexels','35327508'],
+      rudis:['Jaroslav Rudiš, 2018','Whyilovethisbook · CC BY 3.0','2018.jpg','by/3.0'],
+      jung:['Žižkov, 2006','Michael Werner · CC BY-SA 3.0','Jaroslav_Rudis.jpg','by-sa/3.0'],
+      neboj:['Karlín · Neboj','Jeb · CC0','Neboj_Karlinsky'],
+      tunnel:['Unter dem Vítkov','Matthias Nonnenmacher · CC BY-SA 4.0','201610.jpg','by-sa/4.0'],
+      rad:['Tachovské náměstí','Ben Skála · CC BY-SA 4.0','tunel2024b','by-sa/4.0']
+    };
+    const photos={};
+    for(const [id,[caption,credit,url,lic]] of Object.entries(files)){
+      photos[id]={src:'media/'+id+'.jpg',caption,credit,url:link(url),lic:lic&&'https://creativecommons.org/licenses/'+lic+'/'};
+    }
+    const pub=(caption,rect)=>({src:'media/kneipe.png',caption,rect,credit:'U Vystřelenýho oka · KI-Illustration'});
+    photos.kneipe=pub('Die Tür zum warmen Licht');
+    const map={};
+    for(const [id,caption,,,,,,,,[author,license,lic,url]] of placesInPrague){
+      map[id]={src:'orte/'+id+'.jpg',caption,credit:author+' · '+license,lic,url};
+    }
+    const art={};
+    for(const {start,pics} of books){
+      art[start]=pics.map(([src,caption])=>({src,caption,credit:'Jaromír 99 · © 2023 Luchterhand Literaturverlag'}));
+    }
+    const bar=[
+      pub('Unter der gelben Lampe',[.35,.03,.65,.95]),
+      pub('Max am Fenster',[.46,.16,.36,.61]),
+      pub('Ein Platz am Tisch',[.16,.59,.48,.41]),
+      pub('Draussen fährt ein Tram',[.74,0,.26,.54]),
+      pub('Im warmen Licht der Theke',[.18,.08,.37,.47]),
+      pub('Hinter der Scheibe',[.31,.48,.16,.23]),
+      pub('Das letzte Glas',[.49,.59,.46,.41])
+    ];
+    const scenes={
+      'bier-platz':pub('Bei Max in Žižkov'),
+      'kino-aschen':photos.schloss,'kino-Schnee aus Fischmehl':{...photos.schloss,rect:[.03,.28,.58,.52],caption:'Moritzburg · am Schloss'},
+      'kino-Im Ballsaal':{...photos.schloss,rect:[.36,.04,.61,.65],caption:'Die Fenster von Moritzburg'},'kino-zuege':art[71][0],
+      'autor-Jaroslav Rudiš':photos.rudis,'autor-Der Direktor im Blumentopf':photos.jung,
+      'autor-Nachts im Hotel':photos.rudis,'autor-Alois Nebel':art[71][0],
+      'autor-Eine Polka für K.':art[48][0],'autor-zuege':map[6],
+      'autor-Am Zugfenster':map[0],'autor-Weihnachten in Prag':art[23][0]
+    };
+    const station=[photos.markt,photos.baum,photos.schloss,photos.rudis,art[48][0],photos.tunnel];
+    return ({kind,key})=>{
+      const id=key.slice(kind.length+1);
+      if(kind==='buch')return art[id]||[];
+      const pic=scenes[key]||({bier:bar,radio:station,karte:map,weg:photos,winter:photos})[kind]?.[id];
+      return pic?[pic]:[];
+    };
+  }
+  async function loadPicture(src){
+    const img=new Image();
+    img.decoding='async';
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{img.src='';reject(Error('Zeitüberschreitung'))},15000);
+      img.onload=()=>{clearTimeout(timer);resolve(img)};
+      img.onerror=()=>{clearTimeout(timer);reject(Error('Bild fehlt'))};
+      img.src=src;
+    });
+  }
+  function printPhoto(img,pic,wide,flip){
+    const [l,t,r,b]=pic.rect||[0,0,1,1];
+    const sw=img.width*r,sh=img.height*b;
+    const factor=Math.min((wide?421:222)/sw,(wide?301:195)/sh);
+    const w=sw*factor,h=sh*factor;
+    const c=document.createElement('canvas'),scale=3;
+    const width=Math.ceil(w+42),height=Math.ceil(h+61);
+    c.width=scale*width;c.height=scale*height;
+    const g=c.getContext('2d');
+    g.scale(scale,scale);g.fillStyle='#fffaf0';g.fillRect(0,0,width,height);
+    g.translate(width/2,height/2+3);g.rotate(flip ? .039 : -.042);
+    g.shadowColor='#3c281e40';g.shadowBlur=scale*4;g.shadowOffsetY=scale*2;
+    g.fillStyle='#ffffff';g.fillRect(-w/2-8,-h/2-9,w+16,h+26);
+    g.shadowColor='transparent';
+    g.imageSmoothingQuality='high';
+    g.drawImage(img,l*img.width,t*img.height,sw,sh,-w/2,-h/2,w,h);
+    g.translate(0,-h/2-7);g.rotate(flip?-.15:.12);
+    const strip=Math.min(74,w*.67);
+    g.fillStyle=flip?'rgba(157,179,160,.74)':'rgba(231,192,131,.76)';
+    g.fillRect(-strip/2,-7,strip,15);
+    g.strokeStyle='#fff5';g.lineWidth=.6;
+    for(let i=-strip/2+4;i<strip/2-5;i+=6){g.beginPath();g.moveTo(i,7);g.lineTo(i+5,-7);g.stroke()}
+    const data=c.toDataURL('image/jpeg',.92);c.width=c.height=1;
+    return {width,height,data};
+  }
+  async function create(notes,owner,progress=()=>{}){
     const [body,bold,display]=await Promise.all(['font0.ttf','font3.ttf','font20.ttf'].map(font).concat(library()));
     const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true,putOnlyUsedFonts:true});
     const W=doc.internal.pageSize.width,H=doc.internal.pageSize.height;
@@ -153,35 +245,94 @@ const reisebuch = (() => {
       y=111;
     }
     const num=n=>String(n).padStart(2,'0');
-    leaf();
-    for(const [index,r] of notes.entries()){
-      const lines=wrap(r.text.trim(),'Man',12.5,445);
-      const titles=wrap(r.title,'DM',22,448);
-      let i=0;
-      do{
-        const next=i>0;
-        const header=next?34:36+titles.length*25;
-        const need=header+Math.min(lines.length-i,3)*20;
-        if(y>111 && (y+need>bottom || (y+header+lines.length*20>bottom && 111+header+lines.length*20<=bottom)))leaf();
-        if(y>111)rule(94,y-29,148,y-29,'#c69968',1.4);
-        dot(62,y-4,15,green);
-        write(num(index+1),62,y-.5,'Bold',10,paper,'center');
-        write(r.place.toLocaleUpperCase('de-CH')+(next?'   /   FORTSETZUNG':''),94,y,'Bold',10,rust);
-        write(date(r.time),W-50,y,'Man',10,green,'right');
-        y+=next?31:29;
-        if(!next){
-          for(const title of titles){write(title,94,y,'DM',22,ink);y+=25}
-          y+=6;
-        }
-        let capacity=Math.floor((bottom-y)/20)+1;
-        if(lines.length-i===capacity+1 && capacity>2)capacity--;
-        const until=Math.min(i+capacity,lines.length);
-        for(;i<until;i++){write(lines[i],94,y,'Man',12.5,'#203632');y+=20}
-        if(i<lines.length)leaf();
-      }while(i<lines.length);
-      y+=33;
-
+    const choose=pictures(),prints=new Map();
+    let missing=0,barImage;
+    function caption(pic,cx,y,width){
+      const label=pic.caption;
+      const small=Math.min(11,11*width/Math.max(1,measure(label,'DM',11)));
+      write(label,cx,y,'DM',small,green,'center');
+      const size=Math.min(8,8*width/Math.max(1,measure(pic.credit,'Man',8)));
+      write(pic.credit,cx,y+13,'Man',size,'#695e4e','center');
+      if(pic.url?.startsWith('https://'))doc.link(cx-width/2,y-10,width,12,{url:pic.url});
+      if(pic.lic?.startsWith('https://'))doc.link(cx-width/2,y+3,width,13,{url:pic.lic});
     }
+    async function picture(pic,cx,top,wide,flip){
+      const alias=[pic.src,pic.rect,wide,flip].join(':');
+      let photo=prints.get(alias);
+      if(!photo){
+        const img=pic.src==='media/kneipe.png'?(barImage??=await loadPicture(pic.src)):await loadPicture(pic.src);
+        const {width,height,data}=printPhoto(img,pic,wide,flip);
+        photo={width,height};
+        doc.addImage(data,'JPEG',cx-width/2,top,width,height,alias);
+        prints.set(alias,photo);
+      }else{
+        doc.addImage(alias,'JPEG',cx-photo.width/2,top,photo.width,photo.height,alias);
+      }
+      caption(pic,cx,top+photo.height+4,wide?420:231);
+      return photo.height+24;
+    }
+    function heading(r,index,x,baseline,width,continuation=false){
+      const tag=r.place.toLocaleUpperCase('de-CH')+(continuation?'   /   FORTSETZUNG':'');
+      dot(x+12,baseline-4,12,green);
+      write(num(index+1),x+12,baseline-1,'Bold',9,paper,'center');
+      write(tag,x+32,baseline,'Bold',9,rust);
+      write(date(r.time),x+width,baseline,'Man',9,green,'right');
+      let pos=baseline+31;
+      if(!continuation){
+        const titles=wrap(r.title,'DM',22,width-2);
+        for(const title of titles){write(title,x,pos,'DM',22,ink);pos+=25}
+        rule(x,pos-11,x+37,pos-11,'#c69968',1.3);
+        pos+=12;
+      }
+      return pos;
+    }
+    function paragraphs(lines,x,base,limit){
+      let count=Math.max(0,Math.floor((limit-base)/20)+1);
+      if(lines.length===count+1&&count>2)count--;
+      for(const s of lines.splice(0,count)){
+        write(s,x,base,'Man',12.5,'#203632');base+=20;
+      }
+      return base;
+    }
+    leaf();
+    y=85;
+    for(const [index,r] of notes.entries()){
+      progress(index+1,notes.length);
+      const pics=choose(r);
+      const flip=index%2===1;
+      const duo=pics.length===2;
+      const solo=notes.length===1;
+      let lines=wrap(r.text.trim(),'Man',12.5,231);
+      const wide=duo||solo||lines.length>10||wrap(r.title,'DM',22,230).length>3;
+      if(y>85&&(wide||y+316>bottom)) {leaf();y=85}
+      if(y>85){
+        rule(49,y-17,275,y-17,'#d3c0a0');star(middle,y-17,6,rust);rule(W-275,y-17,W-49,y-17,'#d3c0a0');
+      }
+      let photoHeight=0;
+      for(const [n,pic] of pics.entries()){
+        const cx=duo?(n===0?165:W-165):wide?middle:flip?W-165:165;
+        try{photoHeight=Math.max(photoHeight,await picture(pic,cx,y,wide&&!duo,duo?n===1:flip))}
+        catch{missing++}
+      }
+      if(!pics.length)missing++;
+      if(wide||!photoHeight){
+        lines=wrap(r.text.trim(),'Man',12.5,453);
+        const start=heading(r,index,71,y+photoHeight+33,453);
+        y=paragraphs(lines,71,start,bottom)+37;
+      }else{
+        const x=flip?49:W-281;
+        const height=85+25*(wrap(r.title,'DM',22,229).length-1)+20*lines.length;
+        const start=heading(r,index,x,y+Math.max(30,(photoHeight-height)/2+19),231);
+        const end=paragraphs(lines,x,start,bottom);
+        y=Math.max(y+335,end+34);
+      }
+      while(lines.length){
+        leaf();
+        const base=heading(r,index,71,110,453,true);
+        y=paragraphs(lines,71,base,bottom)+37;
+      }
+    }
+    if(missing)progress(notes.length,notes.length,missing);
     const total=doc.getNumberOfPages();
     for(let page=2;page<=total;page++){
       doc.setPage(page);

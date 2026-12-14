@@ -120,13 +120,19 @@ const pragerNotizen = (() => {
     message.textContent='Die Seiten werden gesetzt …';
     try{
       const rows=entries().reverse().map(r=>({...r,place:kinds[r.kind][0]}));
-      const pdf=await reisebuch.create(rows,by('buchName').value.trim());
+      let missing=0;
+      const pdf=await reisebuch.create(rows,by('buchName').value.trim(),(step,total,failed=0)=>{
+        missing=failed;
+        message.textContent='Bilder einkleben … '+step+' / '+total;
+      });
       const link=document.createElement('a');
       link.href=URL.createObjectURL(pdf);
       link.download='Was-von-Prag-bleibt.pdf';
       link.textContent='PDF noch einmal öffnen';
       link.target='_blank';link.rel='noopener';
-      message.replaceChildren(link);link.click();
+      message.replaceChildren(link);
+      if(missing) message.append(' · '+(missing===1?'Ein Bild fehlt.':missing+' Bilder fehlen.')+' Alle Texte sind enthalten. Bitte versuche es später noch einmal.');
+      link.click();
       link.removeAttribute('download');
       const url=link.href;
       setTimeout(()=>{URL.revokeObjectURL(url);link.remove()},120000);
