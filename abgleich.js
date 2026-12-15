@@ -38,7 +38,16 @@ const albumSync=(()=>{
       }else if(typeof r.text!=='string'||!r.text.trim())throw Error('format');
       return r;
     }
-    return {call,id,put,get};
+    async function seal(secret){
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const wrapped=await crypto.subtle.encrypt(cipher(iv,'invite',1),key,enc.encode(secret));
+      return new Blob([await hash('Bearer '+auth),iv,wrapped]);
+    }
+    async function redeem(){
+      const bytes=await (await call('redeem')).arrayBuffer();
+      return dec.decode(await crypto.subtle.decrypt(cipher(bytes.slice(0,12),'invite',1),key,bytes.slice(12)));
+    }
+    return {call,id,put,get,seal,redeem};
   }
   function flatten(chapters){
     const result=[];
@@ -95,7 +104,7 @@ const albumSync=(()=>{
     const code=()=>localStorage.getItem(slot);
     const display=()=>{by('paarAus').hidden=!!code();by('paarAn').hidden=!code();hide()};
     const video=by('qrFilm'),canvas=by('qrBild'),hint=by('qrInfo');
-    const library=()=>import('./vendor/album-qr.js?v=1');
+    const library=()=>import('./vendor/album-qr.js?v=2');
     let stream,session=0,frame,timeout,scanned='';
     function stop(){
       session++;clearTimeout(frame);clearTimeout(timeout);
@@ -104,6 +113,7 @@ const albumSync=(()=>{
       by('qrStart').hidden=false;
     }
     function cancel(){
+      by('qrSchon').hidden=true;by('paarNeu').hidden=false;
       stop();scanned='';hint.textContent='';by('qrOK').hidden=true;
       by('paarNeu').disabled=false;by('qrManuell').hidden=false;
     }
@@ -120,12 +130,15 @@ const albumSync=(()=>{
       by('paarGeheim').hidden=false;by('paarCode').value=secret.match(/.{8}/g).join('-');
       by('paarZeig').textContent='QR-Code ausblenden';
       by('qrHinweis').textContent='Der Code wird vorbereitet …';
-      timeout=setTimeout(hide,90000);
       try{
         const {draw}=await library();
         if(ticket!==session)return;
-        draw(canvas,secret);canvas.hidden=false;
-        by('qrHinweis').textContent='Nur für dich. Die Anzeige schliesst nach 90 Sekunden. Der Code bleibt gültig. Teile kein Foto davon.';
+        const token=random(),invite=await channel(token),album=await channel(secret);
+        timeout=setTimeout(hide,90000);
+        await album.call('invite',await invite.seal(secret));
+        if(ticket!==session)return;
+        draw(canvas,token);canvas.hidden=false;
+        by('qrHinweis').textContent='Nur für dich · einmal verwendbar und 90 Sekunden gültig.';
         canvas.scrollIntoView({block:'nearest'});
       }catch{
         if(ticket!==session)return;
@@ -178,8 +191,25 @@ const albumSync=(()=>{
     by('qrEnde').onclick=by('qrNein').onclick=cancel;
     by('qrJa').onclick=()=>{
       if(!scanned||busy||code())return;
-      const secret=scanned;cancel();task(()=>connect(false,secret));
+      const secret=scanned;cancel();task(async()=>{try{await connect(false,secret)}finally{by('paarStatus').scrollIntoView({block:'nearest'})}});
     };
+    function openInvite(){
+      const match=/^#verbinden=([a-f0-9]{32})$/.exec(location.hash);
+      if(!match)return;
+      history.replaceState(history.state,'',location.pathname+location.search);
+      hide();
+      if(!by('sammlung').open)by('meineNotizen').click();
+      by('paar').open=true;
+      if(code()){
+        by('qrSchon').hidden=false;by('qrSchon').scrollIntoView({block:'nearest'});return;
+      }
+      scanned='link:'+match[1];
+      by('qrStart').hidden=true;by('paarNeu').hidden=true;by('qrManuell').hidden=true;
+      hint.textContent='Dein Prager Album auf diesem Handy';
+      by('qrOK').hidden=false;
+      by('qrJa').focus();by('qrOK').scrollIntoView({block:'center'});
+    }
+    window.addEventListener('hashchange',openInvite);
     window.addEventListener('pagehide',hide);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
     function reset(){
@@ -188,7 +218,7 @@ const albumSync=(()=>{
       panel.replaceChildren();display();
     }
     function failed(e){
-      msg(({'404':'Kein Online-Album gefunden. Prüfe den Gerätecode oder trenne das Gerät.',
+      msg(({'410':'Dieser QR-Code ist abgelaufen oder bereits verwendet. Zeige auf dem ersten Gerät einen neuen QR-Code an.','404':'Kein Online-Album gefunden. Prüfe den Gerätecode oder trenne das Gerät.',
         '409':'Neue Änderung auf dem anderen Gerät. Erneuter Versuch folgt.',
         '507':'Online-Speicher voll. Sichere dein Album als Reisedatei.',
         '413':'Eine Datei ist zu gross.',busy:'Abgleich nach dem Schliessen des Eintrags.',
@@ -206,11 +236,12 @@ const albumSync=(()=>{
     }
     async function connect(create,qr){
       if(code()||!by('qrKamera').hidden||scanned)return;
-      const secret=create?random():qr||input.value.toLowerCase().replace(/[\s-]/g,'');
+      const secret=create?random():qr?.startsWith('link:')?await (await channel(qr.slice(5))).redeem():qr||input.value.toLowerCase().replace(/[\s-]/g,'');
       if(!/^[0-9a-f]{32}$/.test(secret)){msg('Bitte gib den vollständigen Gerätecode ein.');return}
       msg('Verbindung wird aufgebaut …');
       const api=await channel(secret);
       await api.call(create?'new':'list');
+      if(code())return;
       reset();localStorage.setItem(slot,secret);display();if(create)show();else msg('Geräte verbunden.');schedule(10);
     }
     by('paar').addEventListener('toggle',()=>{if(!by('paar').open)hide()});
@@ -285,7 +316,8 @@ const albumSync=(()=>{
     window.addEventListener('storage',e=>{if(e.key===slot||!e.key){epoch++;display();panel.replaceChildren();msg('');schedule()}else if(e.key!==stateKey)epoch++});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(150)});
     setInterval(()=>{if(!document.hidden&&!busy&&!paper.open)schedule(50)},30000);
-    try{display();if(code())schedule(300)}catch{by('paar').hidden=true}
+    try{display();if(code())schedule(300)}catch{by('paar').hidden=true;return}
+    openInvite();
   }
   return {init,changed,channel,reconcile,flatten,wake:()=>schedule(100)};
 })();

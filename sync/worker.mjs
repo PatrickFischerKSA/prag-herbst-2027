@@ -10,7 +10,7 @@ export default {
     const auth=req.headers.get('Authorization')||'';
     if(req.method!=='POST'||!/^Bearer [a-f0-9]{64}$/.test(auth))return reply(403);
     const path=new URL(req.url).pathname;
-    if(!/^\/(new|list|erase|get\/[a-f0-9]{64}|put\/[a-f0-9]{64}\/\d{1,9})$/.test(path))return reply(400);
+    if(!/^\/(new|list|erase|invite|redeem|get\/[a-f0-9]{64}|put\/[a-f0-9]{64}\/\d{1,9})$/.test(path))return reply(400);
     if(Number(req.headers.get('content-length'))>6000000)return reply(413);
     const token=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(auth));
     const id=Array.from(new Uint8Array(token),n=>n.toString(16).padStart(2,'0')).join('');
@@ -22,13 +22,20 @@ export class Alben extends DurableObject {
     super(ctx,env);
     this.sql=ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS albums(a TEXT PRIMARY KEY, bytes INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS invites(a TEXT PRIMARY KEY,t TEXT UNIQUE,expires INTEGER,packet BLOB)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS items(a TEXT,k TEXT,v INTEGER,n INTEGER,PRIMARY KEY(a,k))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS chunks(a TEXT,k TEXT,i INTEGER,b BLOB,PRIMARY KEY(a,k,i))');
   }
   async fetch(req){
     const [,a,op,k,v]=new URL(req.url).pathname.split('/');
-    const data=op==='put'?await req.arrayBuffer():null;
+    const data=(op==='put'||op==='invite')?await req.arrayBuffer():null;
     const q=(sql,...args)=>this.sql.exec(sql,...args);
+    if(op==='redeem'){
+      const invite=q('SELECT expires,packet FROM invites WHERE t=?',a).toArray()[0];
+      if(!invite)return reply(410);
+      q('DELETE FROM invites WHERE t=?',a);
+      return invite.expires>Date.now()?reply(200,invite.packet):reply(410);
+    }
     const album=q('SELECT bytes FROM albums WHERE a=?',a).toArray()[0];
     if(op==='new'){
       if(album)return reply(409);
@@ -37,9 +44,17 @@ export class Alben extends DurableObject {
       return reply(201);
     }
     if(!album)return reply(404);
+    if(op==='invite'){
+      if(data.byteLength!==124)return reply(400);
+      const ticket=new TextDecoder().decode(data.slice(0,64));
+      if(!/^[a-f0-9]{64}$/.test(ticket))return reply(400);
+      q('DELETE FROM invites WHERE expires<=?',Date.now());
+      q('INSERT INTO invites VALUES(?,?,?,?) ON CONFLICT(a) DO UPDATE SET t=excluded.t,expires=excluded.expires,packet=excluded.packet',a,ticket,Date.now()+90000,data.slice(64));
+      return reply(201);
+    }
     if(op==='erase'){
       this.ctx.storage.transactionSync(()=>{
-        for(const table of ['chunks','items','albums'])q('DELETE FROM '+table+' WHERE a=?',a);
+        for(const table of ['chunks','items','invites','albums'])q('DELETE FROM '+table+' WHERE a=?',a);
       });
       return reply(204);
     }
