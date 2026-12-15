@@ -3,7 +3,7 @@ const pragerNotizen = (() => {
   const by = id => document.getElementById(id);
   const paper = by('zettel'), field = by('gedanke'), status = by('tinte');
   const collection = by('sammlung'), list = by('blaetter');
-  const prefix = pragSaison.id==='advent'?'zizkov.notiz.v1.':'prag.'+pragSaison.id+'.notiz.v1.';
+  const prefix = pragSaison.prefix(pragSaison.id);
   const records = new Map(), unsaved = new Set();
   let current, blocked = false;
   const kinds = {
@@ -107,10 +107,40 @@ const pragerNotizen = (() => {
   by('fertig').onclick=()=>paper.close();
   paper.addEventListener('close',()=>{if(collection.open) render()});
   const entries=()=>[...combined().values()].sort((a,b)=>b.time-a.time);
+  const scope=by('umfang'),summary=by('kapitel'),pdfButton=by('buchPDF');
+  let chapters=[],warnings=[],generation=0,exporting=false;
+  const collect=()=>jahresalbum.collect(kinds,records,unsaved,()=>fotoEcke.all());
+  const selected=()=>chapters.filter(c=>scope.value==='*'||scope.value===c.season.id);
+  function describe(){
+    const parts=selected().map(({season,rows})=>{
+      const count=rows.reduce((n,r)=>n+r.personal.length,0);
+      return season.title+' · '+rows.length+(rows.length===1?' Erinnerung':' Erinnerungen')+
+        (count?' · '+count+(count===1?' Foto':' Fotos'):'');
+    });
+    if(warnings.length)parts.push('Nicht alles konnte geladen werden. Bitte prüfe den Browserspeicher für '+warnings.join(', ')+'.');
+    summary.replaceChildren(...parts.map(text=>{const line=document.createElement('div');line.textContent=text;return line}));
+    pdfButton.disabled=exporting||!selected().length;
+    by('mitnehmen').disabled=!selected().some(c=>c.rows.some(r=>r.text));
+  }
+  scope.onchange=()=>{by('buchStatus').textContent='';describe()};
+  async function syncAlbum(){
+    const ticket=++generation;
+    pdfButton.disabled=true;by('mitnehmen').disabled=true;
+    summary.textContent='Die Erinnerungen werden zusammengetragen …';
+    const data=await collect();
+    if(ticket!==generation)return;
+    chapters=data.chapters;warnings=data.errors;
+    const previous=scope.value;
+    scope.replaceChildren(new Option('Alle Jahreszeiten','*'));
+    for(const c of chapters)scope.add(new Option(c.season.title,c.season.id));
+    scope.value=chapters.some(c=>c.season.id===previous)?previous:'*';
+    by('buchExport').hidden=!chapters.length&&!warnings.length;
+    if(!combined().size&&chapters.length)list.textContent='In dieser Jahreszeit ist noch Platz für deinen ersten Eintrag.';
+    describe();
+  }
   function render(){
     list.replaceChildren();
-    by('mitnehmen').disabled=!records.size;
-    by('buchExport').hidden=!combined().size;
+    syncAlbum();
     by('buchStatus').textContent='';
     by('lokal').textContent=blocked||unsaved.size?'Speichern nicht zuverlässig möglich. Sichere deine Notizen als Text.':'Texte und Fotos bleiben in diesem Browserprofil. Wer es mitbenutzt, kann sie sehen. Sichere dein Album als PDF, bevor du die Browserdaten löschst.';
     if(!combined().size)list.textContent='Hier ist noch Platz. Beim Stift in jeder Episode kannst du schreiben oder ein Reisefoto einkleben.';
@@ -128,17 +158,21 @@ const pragerNotizen = (() => {
       list.append(b);
     }
   }
-  function showList(){render();collection.showModal();collection.scrollTop=0}
+  function showList(){scope.value="*";render();collection.showModal();collection.scrollTop=0}
   by('meineNotizen').onclick=showList;
   by('alleZettel').onclick=()=>{paper.close();if(!collection.open)showList()};
   by('zuklappen').onclick=()=>collection.close();
   by('buchPDF').onclick=async()=>{
-    if(!combined().size)return;
+    if(exporting)return;
     const btn=by('buchPDF'),message=by('buchStatus');
-    btn.disabled=true;
+    exporting=true;btn.disabled=true;scope.disabled=true;
+    const choice=scope.value;
     message.textContent='Die Seiten werden gesetzt …';
     try{
-      const rows=entries().reverse().map(r=>({...r,place:kinds[r.kind][0],personal:fotoEcke.photos(r.key).map(p=>({blob:p.blob,caption:p.caption.trim()}))}));
+      const data=await collect();
+      const rows=data.chapters.filter(c=>choice==='*'||choice===c.season.id).flatMap(c=>c.rows);
+      if(!rows.length){message.textContent='Für diese Auswahl gibt es noch keine Einträge.';return}
+      const incomplete=data.errors.filter(name=>choice==='*'||rows[0].seasonTitle===name);
       let missing=0;
       const pdf=await reisebuch.create(rows,by('buchName').value.trim(),(step,total,failed=0)=>{
         missing=failed;
@@ -150,6 +184,7 @@ const pragerNotizen = (() => {
       link.textContent='PDF noch einmal öffnen';
       link.target='_blank';link.rel='noopener';
       message.replaceChildren(link);
+      if(incomplete.length)message.append(' · Speicher nur teilweise lesbar ('+incomplete.join(', ')+'). Bitte prüfe das Album.');
       if(missing) message.append(' · '+(missing===1?'Ein Bild fehlt.':missing+' Bilder fehlen.')+' Alle Texte sind enthalten. Bitte versuche es später noch einmal.');
       link.click();
       link.removeAttribute('download');
@@ -157,11 +192,11 @@ const pragerNotizen = (() => {
       setTimeout(()=>{URL.revokeObjectURL(url);link.remove()},120000);
     }catch{
       message.textContent='Das PDF konnte nicht erstellt werden. Bitte prüfe die Verbindung und versuche es erneut. Du kannst den Text auch unten sichern.';
-    }finally{btn.disabled=false}
+     }finally{exporting=false;scope.disabled=false;describe()}
   };
-  collection.addEventListener('close',()=>{by('buchName').value=''});
+  collection.addEventListener('close',()=>{generation++;chapters=[];by('buchName').value=''});
   by('mitnehmen').onclick=()=>{
-    const text=entries().reverse().filter(r=>r.text).map(r=>kinds[r.kind][0]+' · '+r.title+'\n'+r.text).join('\n\n');
+    const text=selected().map(c=>c.season.title+'\n\n'+c.rows.filter(r=>r.text).map(r=>r.place+' · '+r.title+'\n'+r.text).join('\n\n')).join('\n\n');
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(['\uFEFFWas von Prag bleibt\n\n',text],{type:'text/plain;charset=utf-8'}));
     a.download='Was-von-Prag-bleibt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);

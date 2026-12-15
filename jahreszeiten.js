@@ -23,5 +23,7 @@ const pragSaison = (() => {
   }
   document.getElementById('saisonwahl').onclick=()=>menu.showModal();
   document.getElementById('saisonZu').onclick=()=>menu.close();
-  return selected;
+  // The original Advent keys stay valid. Edition IDs must remain stable.
+  const prefix=id=>id==='advent'?'zizkov.notiz.v1.':'prag.'+id+'.notiz.v1.';
+  return {...selected,editions,prefix};
 })();

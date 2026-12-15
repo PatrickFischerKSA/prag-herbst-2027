@@ -117,7 +117,7 @@ const reisebuch = (() => {
       doc.addFileToVFS(name+'.ttf',bytes);doc.addFont(name+'.ttf',name,'normal');
       if(!doc.getFont(name).metadata?.cmap)throw Error('Schrift nicht lesbar');
     }
-    doc.setProperties({title:'Was von Prag bleibt',subject:'Mein Prager Reisetagebuch'});
+    doc.setProperties({title:'Was von Prag bleibt',subject:'Mein Prager Erinnerungsalbum'});
     const box=(x,y,w,h,c)=>doc.setFillColor(c).rect(x,y,w,h,'F');
     const dot=(x,y,r,c)=>doc.setFillColor(c).circle(x,y,r,'F');
     const tri=(x,y,w,h,c)=>doc.setFillColor(c).triangle(x-w/2,y,x+w/2,y,x,y-h,'F');
@@ -178,7 +178,7 @@ const reisebuch = (() => {
       rule(66,82,181,82,gold);rule(W-66,82,W-181,82,gold);
       mid('P R A H A    /    P R A G',86,'Bold',11,gold);
       mid('Was von Prag',170,'DM',60,paper);mid('bleibt',232,'DM',68,paper);
-      mid('Mein Prager Reisetagebuch',275,'Man',16,light);
+      mid('Mein Prager Erinnerungsalbum',275,'Man',16,light);
       if(owner){
         const rows=wrap(owner,'Bold',15,450);
         rows.forEach((s,i)=>mid(s,309+i*20,'Bold',15,gold));
@@ -227,25 +227,29 @@ const reisebuch = (() => {
       rule(277,552,294,541,night,1.8);rule(294,541,307,552,night,1.8);
       rule(0,541,W,541,night,.7);
       box(0,729,W,H-729,ink);
-      mid(notes.length===1?'Ein Eintrag':notes.length+' Einträge',774,'DM',19,light);
+      mid((notes.length===1?'Ein Eintrag':notes.length+' Einträge')+(counts.size>1?'   ·   '+counts.size+' Jahreszeiten':''),774,'DM',19,light);
       mid(period,799,'Man',11,gold);
     }
     const date=t=>new Date(t).toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric'});
-    const first=date(notes[0].time),last=date(notes.at(-1).time),period=first===last?first:first+' – '+last;
+    const counts=new Map(),times=notes.map(r=>r.time);
+    for(const r of notes)counts.set(r.season,(counts.get(r.season)||0)+1);
+    let chapter=0,currentSeason,chapterTitle;
+    const first=date(Math.min(...times)),last=date(Math.max(...times)),period=first===last?first:first+' – '+last;
     cover();
     let y;
     const bottom=757;
     function leaf(){
       doc.addPage();box(0,0,W,H,paper);
-      write('Was von Prag bleibt',49,52,'DM',15,ink);
-      write('P R A H A',W-49,51,'Bold',9,rust,'right');
+      write(chapterTitle,49,52,'DM',24,ink);
+      write(counts.size>1?'KAPITEL   '+num(chapter)+'   /   '+num(counts.size):'P R A H A',W-49,51,'Bold',9,rust,'right');
       rule(49,67,W-49,67,'#c5b69b');star(W/2,67,6,rust);
       rule(49,786,W-49,786,'#c5b69b');
-      write(pragSaison.title.toLocaleUpperCase('de-CH')+'    /    REISETAGEBUCH',49,806,'Bold',8.5,green);
+      write('WAS VON PRAG BLEIBT',49,806,'Bold',8.5,green);
       y=111;
     }
     const num=n=>String(n).padStart(2,'0');
-    const choose=pictures(),prints=new Map();
+    const advent=counts.has('advent')?pictures():null,prints=new Map();
+    const choose=r=>r.season==='advent'?advent(r):(pragSaison.editions.find(s=>s.id===r.season)?.pictures?.[r.key]||[]);
     let missing=0,barImage;
     function caption(pic,cx,y,width){
       const label=pic.caption;
@@ -304,9 +308,14 @@ const reisebuch = (() => {
       }
       return base;
     }
-    leaf();
-    y=85;
     for(const [index,r] of notes.entries()){
+      if(!chapter||currentSeason!==r.season){
+        currentSeason=r.season;
+        chapterTitle=r.seasonTitle||pragSaison.title;
+        chapter++;
+        leaf();y=85;
+        doc.outline?.add(null,chapterTitle,{pageNumber:doc.getNumberOfPages()});
+      }
       progress(index+1,notes.length);
       const own=(r.personal||[]).map((p,i)=>({...p,alias:'reise-'+index+'-'+i,
         caption:p.caption||'Mein Blick auf Prag',credit:p.caption?'Eigene Aufnahme':''}));
@@ -314,9 +323,9 @@ const reisebuch = (() => {
       const pics=group.splice(0,2);
       const flip=index%2===1;
       const duo=pics.length===2;
-      const solo=notes.length===1;
+      const solo=counts.get(r.season)===1;
       let lines=r.text.trim()?wrap(r.text.trim(),'Man',12.5,231):[];
-      const wide=duo||solo||lines.length>10||wrap(r.title,'DM',22,230).length>3;
+      const wide=duo||solo||!r.text.trim()||lines.length>10||wrap(r.title,'DM',22,230).length>3;
       if(y>85&&(wide||y+316>bottom)) {leaf();y=85}
       if(y>85){
         rule(49,y-17,275,y-17,'#d3c0a0');star(middle,y-17,6,rust);rule(W-275,y-17,W-49,y-17,'#d3c0a0');
@@ -329,7 +338,7 @@ const reisebuch = (() => {
         try{photoHeight=Math.max(photoHeight,await picture(pic,cx,y,wide&&!duo,duo?n===1:flip))}
         catch{missing++}
       }
-      if(!pics.length)missing++;
+      if(!pics.length&&r.season==='advent')missing++;
       if(picturesOnly){
         y+=photoHeight+(group.length?5:30);
       }else if(wide||!photoHeight){

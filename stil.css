@@ -289,3 +289,8 @@ body:has(#volume[open]){overflow:hidden}
 .fotoFrage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fff8e9;padding:5px;gap:5px;text-align:center;font:bold 13px/1.25 Man,sans-serif}
 #fotostreifen .fotoFrage button{position:static;min-height:36px;width:auto;padding:4px 12px;border-radius:20px;font:bold 13px Man,sans-serif}
 #fotostreifen .fotoFrage button:last-child{background:none;color:#933219;border:none;text-decoration:underline}
+
+#umfang{width:100%;min-width:0;background:#fffaf0;color:#193f38;font:16px Man,Arial,sans-serif;border:1px solid #907352;border-radius:5px;padding:9px}
+#kapitel{color:#524634;font:13px/1.5 Man,sans-serif;margin-bottom:5px}
+#sammlung #blaetter{max-height:26dvh}
+#sammlung #blaetter:empty{display:none}
