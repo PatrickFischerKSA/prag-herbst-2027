@@ -94,11 +94,94 @@ const albumSync=(()=>{
     const panel=by('paarWahl'),input=by('paarEin'),paper=by('zettel');
     const code=()=>localStorage.getItem(slot);
     const display=()=>{by('paarAus').hidden=!!code();by('paarAn').hidden=!code();hide()};
-    function hide(){by('paarGeheim').hidden=true;by('paarCode').value='';input.value='';by('paarZeig').textContent='Gerätecode anzeigen'}
-    function show(){
-      by('paarGeheim').hidden=false;by('paarCode').value=code().match(/.{8}/g).join('-');
-      by('paarZeig').textContent='Code ausblenden';
+    const video=by('qrFilm'),canvas=by('qrBild'),hint=by('qrInfo');
+    const library=()=>import('./vendor/album-qr.js?v=1');
+    let stream,session=0,frame,timeout,scanned='';
+    function stop(){
+      session++;clearTimeout(frame);clearTimeout(timeout);
+      if(stream)stream.getTracks().forEach(t=>t.stop());
+      stream=null;video.srcObject=null;by('qrKamera').hidden=true;
+      by('qrStart').hidden=false;
     }
+    function cancel(){
+      stop();scanned='';hint.textContent='';by('qrOK').hidden=true;
+      by('paarNeu').disabled=false;by('qrManuell').hidden=false;
+    }
+    function hide(){
+      cancel();canvas.width=0;canvas.hidden=true;
+      by('qrAlternative').open=false;by('qrManuell').open=false;
+      by('paarGeheim').hidden=true;by('paarCode').value='';input.value='';
+      by('paarZeig').textContent='QR-Code anzeigen';
+    }
+    async function show(){
+      const secret=code();
+      if(!secret)return;
+      const ticket=++session;
+      by('paarGeheim').hidden=false;by('paarCode').value=secret.match(/.{8}/g).join('-');
+      by('paarZeig').textContent='QR-Code ausblenden';
+      by('qrHinweis').textContent='Der Code wird vorbereitet …';
+      timeout=setTimeout(hide,90000);
+      try{
+        const {draw}=await library();
+        if(ticket!==session)return;
+        draw(canvas,secret);canvas.hidden=false;
+        by('qrHinweis').textContent='Nur für dich. Die Anzeige schliesst nach 90 Sekunden. Der Code bleibt gültig. Teile kein Foto davon.';
+        canvas.scrollIntoView({block:'nearest'});
+      }catch{
+        if(ticket!==session)return;
+        by('qrHinweis').textContent='QR-Code nicht verfügbar. Du kannst den Gerätecode kopieren.';
+        by('qrAlternative').open=true;
+      }
+    }
+    async function startScan(){
+      if(busy||code())return;
+      cancel();by('qrManuell').open=false;by('qrManuell').hidden=true;
+      by('paarNeu').disabled=true;by('qrStart').hidden=true;by('qrKamera').hidden=false;
+      hint.textContent='Erlaube deiner Kamera den Zugriff und halte den QR-Code mittig ins Bild.';
+      const ticket=session;
+      function fail(){
+        if(ticket!==session)return;
+        cancel();hint.textContent='Kamera nicht verfügbar. Prüfe die Kamerafreigabe oder gib den Gerätecode ein.';
+        by('qrManuell').open=true;
+      }
+      timeout=setTimeout(()=>{cancel();hint.textContent='Scan beendet. Du kannst ihn erneut starten.'},90000);
+      try{
+        const {scan}=await library();
+        if(ticket!==session)return;
+        const live=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
+        if(ticket!==session){live.getTracks().forEach(t=>t.stop());return}
+        stream=live;video.muted=true;video.srcObject=stream;
+        await video.play();
+        if(ticket!==session)return;
+        video.scrollIntoView({block:'nearest'});
+        const buffer=document.createElement('canvas'),ctx=buffer.getContext('2d',{willReadFrequently:true});
+        buffer.width=buffer.height=640;
+        function read(){
+          if(ticket!==session)return;
+          try{
+            const w=video.videoWidth,h=video.videoHeight,s=Math.min(w,h);
+            if(s&&video.readyState>=2){
+              ctx.drawImage(video,(w-s)/2,(h-s)/2,s,s,0,0,640,640);
+              const value=scan(ctx.getImageData(0,0,640,640));
+              if(value){
+                stop();scanned=value;by('qrStart').hidden=true;
+                hint.textContent='QR-Code erkannt.';by('qrOK').hidden=false;by('qrJa').focus();return;
+              }
+            }
+            frame=setTimeout(read,180);
+          }catch{fail()}
+        }
+        read();
+      }catch{fail()}
+    }
+    by('qrStart').onclick=startScan;
+    by('qrEnde').onclick=by('qrNein').onclick=cancel;
+    by('qrJa').onclick=()=>{
+      if(!scanned||busy||code())return;
+      const secret=scanned;cancel();task(()=>connect(false,secret));
+    };
+    window.addEventListener('pagehide',hide);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
     function reset(){
       epoch++;localStorage.removeItem(slot);localStorage.removeItem(stateKey);
       for(const key of Object.keys(localStorage))if(key.startsWith(removed))localStorage.removeItem(key);
@@ -116,19 +199,19 @@ const albumSync=(()=>{
     async function task(fn){
       if(busy)return schedule(2500);
       busy=true;
-      const buttons=['paarNeu','paarMit','paarWeg','paarStop','paarJetzt'].map(by);
+      const buttons=['qrStart','qrJa','paarNeu','paarMit','paarWeg','paarStop','paarJetzt'].map(by);
       buttons.forEach(b=>b.disabled=true);
       try{await fn()}catch(e){failed(e)}
       finally{busy=false;buttons.forEach(b=>b.disabled=false)}
     }
-    async function connect(create){
-      if(code())return;
-      const secret=create?random():input.value.toLowerCase().replace(/[\s-]/g,'');
+    async function connect(create,qr){
+      if(code()||!by('qrKamera').hidden||scanned)return;
+      const secret=create?random():qr||input.value.toLowerCase().replace(/[\s-]/g,'');
       if(!/^[0-9a-f]{32}$/.test(secret)){msg('Bitte gib den vollständigen Gerätecode ein.');return}
       msg('Verbindung wird aufgebaut …');
       const api=await channel(secret);
       await api.call(create?'new':'list');
-      reset();localStorage.setItem(slot,secret);display();if(create)show();schedule(10);
+      reset();localStorage.setItem(slot,secret);display();if(create)show();else msg('Geräte verbunden.');schedule(10);
     }
     by('paar').addEventListener('toggle',()=>{if(!by('paar').open)hide()});
     by('paarNeu').onclick=()=>task(()=>connect(true));

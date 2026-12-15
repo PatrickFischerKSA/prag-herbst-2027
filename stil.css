@@ -310,3 +310,12 @@ body:has(#volume[open]){overflow:hidden}
 #paarWahl p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:14em;overflow:auto}
 #paar #paarWeg{background:#833d29}
 #paarCode{overflow-wrap:anywhere}
+
+#paar #qrBild,#paar #qrFilm{display:block;margin:12px auto;width:min(100%,300px);aspect-ratio:1;border-radius:6px;object-fit:cover;background:#fff}
+#paar #qrBild[hidden],#paar #qrKamera[hidden]{display:none}
+#paar #qrBild{image-rendering:pixelated}
+#paar #qrFilm{background:#102c28}
+#paar #qrInfo:empty{display:none}
+#paar #qrInfo,#paar #qrHinweis{font-weight:700}
+#paar details{margin:12px 0}
+#paar #qrNein{background:transparent;color:#193f38}
