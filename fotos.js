@@ -28,12 +28,21 @@ const fotoEcke=(()=>{
         run('readwrite',s=>s.put(data)).catch(()=>notice('Die Bildlegende konnte nicht gespeichert werden.'));
       };
       remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Foto '+(i+1)+' aus dem Album nehmen');
-      remove.onclick=async()=>{
-        if(!confirm('Dieses Foto aus dem Album nehmen? Das Original auf deinem Gerät bleibt erhalten.'))return;
+      remove.onclick=()=>{
+        const ask=document.createElement('div'),yes=document.createElement('button'),no=document.createElement('button');
+        ask.className='fotoFrage';ask.setAttribute('role','group');
+        ask.append('Aus dem Album nehmen?');
+        yes.textContent='Entfernen';no.textContent='Behalten';
+        yes.type=no.type='button';
+        no.onclick=()=>{ask.remove();remove.focus()};
+        ask.append(no,yes);tile.append(ask);no.focus();
+        yes.onclick=async()=>{
+        yes.disabled=true;no.disabled=true;
         try{
           await run('readwrite',s=>s.delete(p.id));
           URL.revokeObjectURL(p.url);images.delete(p.id);draw();changed();notice('Foto aus dem Album genommen.');
-        }catch{notice('Das Foto konnte nicht entfernt werden.')}
+        }catch{ask.remove();notice('Das Foto konnte nicht entfernt werden.')}
+        };
       };
       tile.append(img,caption,remove);tray.append(tile);
     });

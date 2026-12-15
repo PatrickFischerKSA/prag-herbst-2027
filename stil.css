@@ -285,3 +285,7 @@ body:has(#volume[open]){overflow:hidden}
 @media(max-width:335px){#sound span{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}}
 
 .stift::after{content:"";display:block;width:18px;height:18px;flex:none;opacity:.9;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M2 5h5l2-3h6l2 3h5v13H2Z'/%3E%3Ccircle cx='12' cy='11' r='4'/%3E%3C/svg%3E") center/contain no-repeat}
+
+.fotoFrage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fff8e9;padding:5px;gap:5px;text-align:center;font:bold 13px/1.25 Man,sans-serif}
+#fotostreifen .fotoFrage button{position:static;min-height:36px;width:auto;padding:4px 12px;border-radius:20px;font:bold 13px Man,sans-serif}
+#fotostreifen .fotoFrage button:last-child{background:none;color:#933219;border:none;text-decoration:underline}
