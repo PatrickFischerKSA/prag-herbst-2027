@@ -25,7 +25,7 @@ const fotoEcke=(()=>{
       caption.oninput=()=>{
         p.caption=caption.value;
         const {url,...data}=p;
-        run('readwrite',s=>s.put(data)).catch(()=>notice('Die Bildlegende konnte nicht gespeichert werden.'));
+        run('readwrite',s=>s.put(data)).then(()=>albumSync.changed()).catch(()=>notice('Die Bildlegende konnte nicht gespeichert werden.'));
       };
       remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Foto '+(i+1)+' aus dem Album nehmen');
       remove.onclick=()=>{
@@ -40,7 +40,7 @@ const fotoEcke=(()=>{
         yes.disabled=true;no.disabled=true;
         try{
           await run('readwrite',s=>s.delete(p.id));
-          URL.revokeObjectURL(p.url);images.delete(p.id);draw();changed();notice('Foto aus dem Album genommen.');
+          URL.revokeObjectURL(p.url);images.delete(p.id);albumSync.changed('p/'+p.id);draw();changed();notice('Foto aus dem Album genommen.');
         }catch{ask.remove();notice('Das Foto konnte nicht entfernt werden.')}
         };
       };
@@ -95,7 +95,7 @@ const fotoEcke=(()=>{
         try{blob=await shrink(file)}catch{bad++;continue}
         const row={id:crypto.randomUUID(),key,kind,title,blob,caption:'',time:Date.now()};
         try{await run('readwrite',s=>s.add(row))}catch{full=true;break}
-        mount(row);changed();
+        mount(row);albumSync.changed();changed();
       }
       draw();
       notice(full?'Nicht alle Fotos konnten gespeichert werden. Prüfe den freien Speicherplatz.':bad?bad+' nicht lesbar. Bitte JPEG, PNG oder WebP wählen.':'Im Album gespeichert.');
@@ -104,7 +104,7 @@ const fotoEcke=(()=>{
     }
   };
   by('zettel').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-  return {init,photos,update(rows){for(const row of rows){const old=images.get(row.id);if(old)URL.revokeObjectURL(old.url);mount(row)}},all:()=>images.values(),open(meta){
+  return {init,photos,update(rows){for(const row of rows){const old=images.get(row.id);if(old)URL.revokeObjectURL(old.url);if(row.remove)images.delete(row.id);else mount(row)}},all:()=>images.values(),open(meta){
     active=meta;if(db)notice('');draw();
   }};
 })();

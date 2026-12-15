@@ -1,0 +1,26 @@
+{
+  "name": "prag-album-sync-a67ad",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ALBEN",
+        "class_name": "Alben"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Alben"
+      ]
+    }
+  ]
+}

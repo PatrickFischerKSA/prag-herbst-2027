@@ -84,7 +84,8 @@ const reiseGepaeck=(()=>{
           const tx=db.transaction('bilder','readwrite'),store=tx.objectStore('bilder');
           tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);
           for(const item of items){
-            if(item.fresh)store.add(item.data);
+            if(item.remove)store.delete(item.data.id);
+            else if(item.fresh)store.add(item.data);
             else store.put(item.data);
           }
         }catch(e){reject(e)}finally{db.close()}
@@ -96,11 +97,12 @@ const reiseGepaeck=(()=>{
       const items=change.photos.filter(x=>x.season===id&&x.accept);
       if(!items.length)continue;
       await writePhotos(id,items);
-      if(id===pragSaison.id)fotoEcke.update(items.map(x=>x.data));
+      if(id===pragSaison.id)fotoEcke.update(items.map(x=>({...x.data,remove:x.remove})));
     }
-    for(const {season,data,accept} of change.notes){
+    for(const {season,data,accept,remove} of change.notes){
       if(!accept)continue;
-      localStorage.setItem(pragSaison.prefix(season)+data.key,JSON.stringify(data));
+      if(remove)localStorage.removeItem(pragSaison.prefix(season)+data.key);
+      else localStorage.setItem(pragSaison.prefix(season)+data.key,JSON.stringify(data));
       if(season===pragSaison.id)reload(data.key);
     }
   }
@@ -169,7 +171,7 @@ const reiseGepaeck=(()=>{
       if(!pending||busy)return;
       lock(true);
       try{
-        await apply(pending,reload);
+        await apply(pending,reload);albumSync.changed();
         clear();input.value=file.value='';
         status.textContent='Dein Album ist bereit. Für den Rückweg speichere eine neue Reisedatei.';
       }catch{clear();status.textContent='Übernahme unvollständig. Prüfe den freien Speicher und öffne die Datei erneut.'}

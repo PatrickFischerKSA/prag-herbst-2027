@@ -81,7 +81,7 @@ const pragerNotizen = (() => {
     
     field.value=records.get(meta.key)?.text || '';
     field.placeholder=meta.kind==='bier'?'Der Stift liegt noch auf dem Tisch …':'Was mir geblieben ist …';
-    status.textContent=blocked||unsaved.has(meta.key)?'Speichern nicht möglich. Bitte als Text sichern.':'Text und Fotos bleiben in diesem Browserprofil.';
+    status.textContent=blocked||unsaved.has(meta.key)?'Speichern nicht möglich. Bitte als Text sichern.':'Auf diesem Gerät gespeichert.';
     by('alleZettel').hidden=collection.open;
     paper.showModal();
     paper.scrollTop=0;
@@ -95,7 +95,7 @@ const pragerNotizen = (() => {
     try {
       if (text.trim()) localStorage.setItem(prefix+key,JSON.stringify(record));
       else localStorage.removeItem(prefix+key);
-      unsaved.delete(key);
+      unsaved.delete(key);albumSync.changed(text.trim()?null:'n/'+key);
       status.textContent=text.trim()?'In diesem Browser gespeichert.':fotoEcke.photos(key).length?'Die Fotos bleiben im Album.':'Das Blatt ist leer.';
     } catch {
       unsaved.add(key);
@@ -142,7 +142,7 @@ const pragerNotizen = (() => {
     list.replaceChildren();
     syncAlbum();
     by('buchStatus').textContent='';
-    by('lokal').textContent=blocked||unsaved.size?'Speichern nicht zuverlässig möglich. Sichere deine Notizen als Text.':'Texte und Fotos bleiben in diesem Browserprofil. Wer es mitbenutzt, kann sie sehen. Sichere dein Album als PDF, bevor du die Browserdaten löschst.';
+    by('lokal').textContent=blocked||unsaved.size?'Speichern nicht zuverlässig möglich. Sichere deine Notizen als Text.':'Dieses Browserprofil speichert deine Texte und Fotos. Wer es mitbenutzt, kann sie sehen. Sichere dein Album als PDF, bevor du die Browserdaten löschst.';
     if(!combined().size)list.textContent='Hier ist noch Platz. Beim Stift in jeder Episode kannst du schreiben oder ein Reisefoto einkleben.';
     for(const r of entries()){
       const b=document.createElement('button'), heading=document.createElement('strong'), line=document.createElement('span');
@@ -158,7 +158,7 @@ const pragerNotizen = (() => {
       list.append(b);
     }
   }
-  function showList(){scope.value="*";render();collection.showModal();collection.scrollTop=0}
+  function showList(){albumSync.wake();scope.value="*";render();collection.showModal();collection.scrollTop=0}
   by('meineNotizen').onclick=showList;
   by('alleZettel').onclick=()=>{paper.close();if(!collection.open)showList()};
   by('zuklappen').onclick=()=>collection.close();
@@ -222,5 +222,6 @@ const pragerNotizen = (() => {
   refresh();
   fotoEcke.init(()=>{refresh();if(collection.open&&!paper.open)render()});
   reiseGepaeck.init(collect,load,()=>{refresh();render()},rows=>!unsaved.size&&rows.every(r=>r.season!==pragSaison.id||Object.hasOwn(kinds,r.kind)));
+  albumSync.init(collect,load,()=>{refresh();if(collection.open)render()},()=>!unsaved.size,kind=>Object.hasOwn(kinds,kind));
   return {attach};
 })();
