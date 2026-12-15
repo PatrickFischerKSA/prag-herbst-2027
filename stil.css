@@ -256,3 +256,32 @@ body:has(#volume[open]){overflow:hidden}
 #buchStatus:empty{display:none}
 #buchStatus a{color:#24473e}
 #sammlung .papierFuss button:last-child{background:transparent;color:#193f38;padding:8px 0}
+
+.ausgabe{display:flex;align-items:center;gap:3px}
+#saisonwahl{width:34px;height:38px;color:var(--amber);font:24px/1 Georgia,serif;padding-bottom:4px;border-radius:50%}
+#saisonwahl:hover{background:#ffffff18}
+#saisons{width:min(92vw,470px);border-radius:12px;background:#143833;padding:22px}
+#saisonTitel{font:26px/1.2 DM,serif;margin:0}
+#jahreslauf>*{margin-top:16px;padding:16px 12px;border:1px solid #fff3db55;display:grid;grid-template-columns:48px 1fr;align-items:center;border-radius:6px}
+#jahreslauf a{color:var(--cream);text-decoration:none;background:#21494a}
+#jahreslauf>div{background:#304433}
+#jahreslauf span{grid-row:1/3;font-size:30px;color:#ffce85}
+#jahreslauf>div span{color:#f3bbbc}
+#jahreslauf strong{font:22px DM,serif}
+#jahreslauf small{color:#f2dbb2}
+#fotoWahl{display:flex;align-items:center;gap:9px;min-height:42px;color:#204e43;font:bold 14px Man,sans-serif;margin-top:8px}
+#fotoWahl:hover{text-decoration:underline}
+#fotoInfo,#tinte{font:13px/1.45 Man,sans-serif;color:#554831}
+#fotoInfo:not(:empty)+#tinte{margin-top:0}
+#fotoInfo:not(:empty){margin:6px 0 14px}
+#fotostreifen:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:12px;margin:15px 0 0;max-height:34dvh;overflow:auto;padding:5px}
+#fotostreifen>div{min-width:0;position:relative;background:#fffdf7;padding:6px;box-shadow:0 2px 5px #3213}
+#fotostreifen img{display:block;width:100%;height:115px;object-fit:contain;background:#f3eedf}
+#fotostreifen input{width:100%;min-width:0;padding:8px 3px 4px;font:italic 16px Georgia,serif;color:#143833;border:0;background:transparent}
+#fotostreifen button{position:absolute;right:3px;top:3px;border:2px solid #fff;color:white;background:#193f38;width:32px;height:32px;border-radius:50%;font:22px/1 Man,sans-serif}
+#blaetter img{width:55px;height:51px;object-fit:cover;border:3px solid #fff;box-shadow:0 1px 3px #0003;margin:7px 5px 0 0}
+#zettel:has(#fotostreifen:not(:empty)) #gedanke{height:14dvh}
+@media(max-width:390px){.brand{font-size:18px;gap:6px}#saisonwahl{width:28px}#sound{gap:4px;padding:6px}.ausgabe{gap:0}}
+@media(max-width:335px){#sound span{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}}
+
+.stift::after{content:"";display:block;width:18px;height:18px;flex:none;opacity:.9;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M2 5h5l2-3h6l2 3h5v13H2Z'/%3E%3Ccircle cx='12' cy='11' r='4'/%3E%3C/svg%3E") center/contain no-repeat}

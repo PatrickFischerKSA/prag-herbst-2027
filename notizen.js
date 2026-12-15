@@ -3,7 +3,7 @@ const pragerNotizen = (() => {
   const by = id => document.getElementById(id);
   const paper = by('zettel'), field = by('gedanke'), status = by('tinte');
   const collection = by('sammlung'), list = by('blaetter');
-  const prefix = 'zizkov.notiz.v1.';
+  const prefix = pragSaison.id==='advent'?'zizkov.notiz.v1.':'prag.'+pragSaison.id+'.notiz.v1.';
   const records = new Map(), unsaved = new Set();
   let current, blocked = false;
   const kinds = {
@@ -34,18 +34,28 @@ const pragerNotizen = (() => {
     radio:'Die Hülle umdrehen',kino:'Die Kinokarte umdrehen',autor:'Am Rand weiterlesen',
     weg:'Den Fahrschein umdrehen',winter:'Die Postkarte umdrehen'
   };
+  function combined(){
+    const all=new Map(records);
+    for(const {key,title,kind,time} of fotoEcke.all()){
+      const existing=all.get(key);
+      all.set(key,{key,title,kind,text:existing?.text||'',time:Math.max(time,existing?.time||0)});
+    }
+    return all;
+  }
   function label(button) {
     const {key,kind,title} = button.dataset;
-    const wording = records.has(key) ? revisit[kind] : kinds[kind][2];
-    if(button.textContent===wording && button.getAttribute('aria-label')===wording+' · '+title)return;
+    const written=records.has(key)||fotoEcke.photos(key).length>0;
+    const wording = written ? revisit[kind] : kinds[kind][2];
+    if(button.textContent===wording && button.getAttribute('aria-label')===wording+' · '+title+' · Reisefotos')return;
     button.innerHTML = pencil;
     button.append(document.createTextNode(wording));
-    button.setAttribute('aria-label',wording+' · '+title);
-    button.classList.toggle('beschrieben',records.has(key));
+    button.setAttribute('aria-label',wording+' · '+title+' · Reisefotos');
+    button.classList.toggle('beschrieben',written);
   }
   function refresh() {
     document.querySelectorAll('.stift').forEach(label);
-    by('meineNotizen').textContent = 'Was von Prag bleibt'+(records.size?' ('+records.size+')':'');
+    const count=combined().size;
+    by('meineNotizen').textContent = 'Was von Prag bleibt'+(count?' ('+count+')':'');
   }
   function attach(after,kind,id,title) {
     let button = after.nextElementSibling;
@@ -58,23 +68,27 @@ const pragerNotizen = (() => {
     const key = kind+'-'+id;
     Object.assign(button.dataset,{kind,key,title});
     label(button);
+    button.title='Gedanken und eigene Reisefotos';
     button.onclick = () => edit({key,kind,title});
   }
   function edit(meta) {
     current = {...meta};
     load(meta.key);
+    fotoEcke.open(meta);
     paper.dataset.kind=meta.kind;
     by('papierart').textContent=kinds[meta.kind][1]+'  ·  '+kinds[meta.kind][0];
     by('notizTitel').textContent=meta.title;
+    
     field.value=records.get(meta.key)?.text || '';
     field.placeholder=meta.kind==='bier'?'Der Stift liegt noch auf dem Tisch …':'Was mir geblieben ist …';
-    status.textContent=blocked||unsaved.has(meta.key)?'Speichern nicht möglich. Bitte als Text sichern.':'Speichert automatisch in diesem Browserprofil.';
+    status.textContent=blocked||unsaved.has(meta.key)?'Speichern nicht möglich. Bitte als Text sichern.':'Text und Fotos bleiben in diesem Browserprofil.';
     by('alleZettel').hidden=collection.open;
     paper.showModal();
     paper.scrollTop=0;
-    field.focus({preventScroll:true});
+    if(!matchMedia('(pointer: coarse)').matches)field.focus({preventScroll:true});
   }
   function save() {
+    if(!by('fotoWahl').disabled)by('fotoInfo').textContent='';
     const {key,kind,title}=current, text=field.value;
     const record={key,kind,title,text,time:Date.now()};
     if (text.trim()) records.set(key,record); else records.delete(key);
@@ -82,7 +96,7 @@ const pragerNotizen = (() => {
       if (text.trim()) localStorage.setItem(prefix+key,JSON.stringify(record));
       else localStorage.removeItem(prefix+key);
       unsaved.delete(key);
-      status.textContent=text.trim()?'In diesem Browser gespeichert.':'Das Blatt ist leer.';
+      status.textContent=text.trim()?'In diesem Browser gespeichert.':fotoEcke.photos(key).length?'Die Fotos bleiben im Album.':'Das Blatt ist leer.';
     } catch {
       unsaved.add(key);
       status.textContent='Speichern nicht möglich. Bitte als Text sichern.';
@@ -92,19 +106,24 @@ const pragerNotizen = (() => {
   field.addEventListener('input',save);
   by('fertig').onclick=()=>paper.close();
   paper.addEventListener('close',()=>{if(collection.open) render()});
-  const entries=()=>[...records.values()].sort((a,b)=>b.time-a.time);
+  const entries=()=>[...combined().values()].sort((a,b)=>b.time-a.time);
   function render(){
     list.replaceChildren();
     by('mitnehmen').disabled=!records.size;
-    by('buchExport').hidden=!records.size;
+    by('buchExport').hidden=!combined().size;
     by('buchStatus').textContent='';
-    by('lokal').textContent=blocked||unsaved.size?'Speichern nicht zuverlässig möglich. Sichere deine Notizen als Text.':'Was du hier schreibst, bleibt in diesem Browserprofil. Wer es mitbenutzt, kann mitlesen. Leere einen Eintrag, um ihn zu entfernen.';
-    if(!records.size)list.textContent='Hier ist noch Platz. Über den kleinen Stift bei jeder Episode kannst du etwas festhalten.';
+    by('lokal').textContent=blocked||unsaved.size?'Speichern nicht zuverlässig möglich. Sichere deine Notizen als Text.':'Texte und Fotos bleiben in diesem Browserprofil. Wer es mitbenutzt, kann sie sehen. Sichere dein Album als PDF, bevor du die Browserdaten löschst.';
+    if(!combined().size)list.textContent='Hier ist noch Platz. Beim Stift in jeder Episode kannst du schreiben oder ein Reisefoto einkleben.';
     for(const r of entries()){
       const b=document.createElement('button'), heading=document.createElement('strong'), line=document.createElement('span');
       heading.textContent=kinds[r.kind][0]+' · '+r.title;
       line.textContent=r.text;
+      const photos=fotoEcke.photos(r.key);
+      if(photos.length)heading.textContent+=' · '+photos.length+(photos.length===1?' Foto':' Fotos');
       b.append(heading,line);
+      for(const p of photos.slice(0,4)){
+        const img=new Image();img.src=p.url;img.alt=p.caption;img.loading='lazy';b.append(img);
+      }
       b.onclick=()=>edit(r);
       list.append(b);
     }
@@ -114,12 +133,12 @@ const pragerNotizen = (() => {
   by('alleZettel').onclick=()=>{paper.close();if(!collection.open)showList()};
   by('zuklappen').onclick=()=>collection.close();
   by('buchPDF').onclick=async()=>{
-    if(!records.size)return;
+    if(!combined().size)return;
     const btn=by('buchPDF'),message=by('buchStatus');
     btn.disabled=true;
     message.textContent='Die Seiten werden gesetzt …';
     try{
-      const rows=entries().reverse().map(r=>({...r,place:kinds[r.kind][0]}));
+      const rows=entries().reverse().map(r=>({...r,place:kinds[r.kind][0],personal:fotoEcke.photos(r.key).map(p=>({blob:p.blob,caption:p.caption.trim()}))}));
       let missing=0;
       const pdf=await reisebuch.create(rows,by('buchName').value.trim(),(step,total,failed=0)=>{
         missing=failed;
@@ -142,7 +161,7 @@ const pragerNotizen = (() => {
   };
   collection.addEventListener('close',()=>{by('buchName').value=''});
   by('mitnehmen').onclick=()=>{
-    const text=entries().reverse().map(r=>kinds[r.kind][0]+' · '+r.title+'\n'+r.text).join('\n\n');
+    const text=entries().reverse().filter(r=>r.text).map(r=>kinds[r.kind][0]+' · '+r.title+'\n'+r.text).join('\n\n');
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(['\uFEFFWas von Prag bleibt\n\n',text],{type:'text/plain;charset=utf-8'}));
     a.download='Was-von-Prag-bleibt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
@@ -166,5 +185,6 @@ const pragerNotizen = (() => {
     else attach(node,cinema?'kino':'autor',name,name);
   }
   refresh();
+  fotoEcke.init(()=>{refresh();if(collection.open&&!paper.open)render()});
   return {attach};
 })();

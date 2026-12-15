@@ -241,7 +241,7 @@ const reisebuch = (() => {
       write('P R A H A',W-49,51,'Bold',9,rust,'right');
       rule(49,67,W-49,67,'#c5b69b');star(W/2,67,6,rust);
       rule(49,786,W-49,786,'#c5b69b');
-      write('PRAG    /    REISETAGEBUCH',49,806,'Bold',8.5,green);
+      write(pragSaison.title.toLocaleUpperCase('de-CH')+'    /    REISETAGEBUCH',49,806,'Bold',8.5,green);
       y=111;
     }
     const num=n=>String(n).padStart(2,'0');
@@ -249,6 +249,12 @@ const reisebuch = (() => {
     let missing=0,barImage;
     function caption(pic,cx,y,width){
       const label=pic.caption;
+      if(pic.blob){
+        const rows=wrap(label,'DM',11,width);
+        for(const [i,line] of rows.entries())write(line,cx,y+i*14,'DM',11,green,'center');
+        if(pic.credit)write(pic.credit,cx,y+rows.length*14,'Man',8,'#695e4e','center');
+        return 13+rows.length*14;
+      }
       const small=Math.min(11,11*width/Math.max(1,measure(label,'DM',11)));
       write(label,cx,y,'DM',small,green,'center');
       const size=Math.min(8,8*width/Math.max(1,measure(pic.credit,'Man',8)));
@@ -257,10 +263,14 @@ const reisebuch = (() => {
       if(pic.lic?.startsWith('https://'))doc.link(cx-width/2,y+3,width,13,{url:pic.lic});
     }
     async function picture(pic,cx,top,wide,flip){
-      const alias=[pic.src,pic.rect,wide,flip].join(':');
+      const alias=pic.alias||[pic.src,pic.rect,wide,flip].join(':');
       let photo=prints.get(alias);
       if(!photo){
-        const img=pic.src==='media/kneipe.png'?(barImage??=await loadPicture(pic.src)):await loadPicture(pic.src);
+        let img;
+        if(pic.blob){
+          const url=URL.createObjectURL(pic.blob);
+          try{img=await loadPicture(url)}finally{URL.revokeObjectURL(url)}
+        }else img=pic.src==='media/kneipe.png'?(barImage??=await loadPicture(pic.src)):await loadPicture(pic.src);
         const {width,height,data}=printPhoto(img,pic,wide,flip);
         photo={width,height};
         doc.addImage(data,'JPEG',cx-width/2,top,width,height,alias);
@@ -268,8 +278,8 @@ const reisebuch = (() => {
       }else{
         doc.addImage(alias,'JPEG',cx-photo.width/2,top,photo.width,photo.height,alias);
       }
-      caption(pic,cx,top+photo.height+4,wide?420:231);
-      return photo.height+24;
+      const extra=caption(pic,cx,top+photo.height+4,wide?420:231);
+      return photo.height+(extra||24);
     }
     function heading(r,index,x,baseline,width,continuation=false){
       const tag=r.place.toLocaleUpperCase('de-CH')+(continuation?'   /   FORTSETZUNG':'');
@@ -298,16 +308,21 @@ const reisebuch = (() => {
     y=85;
     for(const [index,r] of notes.entries()){
       progress(index+1,notes.length);
-      const pics=choose(r);
+      const own=(r.personal||[]).map((p,i)=>({...p,alias:'reise-'+index+'-'+i,
+        caption:p.caption||'Mein Blick auf Prag',credit:p.caption?'Eigene Aufnahme':''}));
+      const group=[...choose(r),...own];
+      const pics=group.splice(0,2);
       const flip=index%2===1;
       const duo=pics.length===2;
       const solo=notes.length===1;
-      let lines=wrap(r.text.trim(),'Man',12.5,231);
+      let lines=r.text.trim()?wrap(r.text.trim(),'Man',12.5,231):[];
       const wide=duo||solo||lines.length>10||wrap(r.title,'DM',22,230).length>3;
       if(y>85&&(wide||y+316>bottom)) {leaf();y=85}
       if(y>85){
         rule(49,y-17,275,y-17,'#d3c0a0');star(middle,y-17,6,rust);rule(W-275,y-17,W-49,y-17,'#d3c0a0');
       }
+      const picturesOnly=own.length>0&&!r.text.trim();
+      if(picturesOnly)y=heading(r,index,71,y+16,453)-15;
       let photoHeight=0;
       for(const [n,pic] of pics.entries()){
         const cx=duo?(n===0?165:W-165):wide?middle:flip?W-165:165;
@@ -315,8 +330,10 @@ const reisebuch = (() => {
         catch{missing++}
       }
       if(!pics.length)missing++;
-      if(wide||!photoHeight){
-        lines=wrap(r.text.trim(),'Man',12.5,453);
+      if(picturesOnly){
+        y+=photoHeight+(group.length?5:30);
+      }else if(wide||!photoHeight){
+        lines=r.text.trim()?wrap(r.text.trim(),'Man',12.5,453):[];
         const start=heading(r,index,71,y+photoHeight+33,453);
         y=paragraphs(lines,71,start,bottom)+37;
       }else{
@@ -330,6 +347,23 @@ const reisebuch = (() => {
         leaf();
         const base=heading(r,index,71,110,453,true);
         y=paragraphs(lines,71,base,bottom)+37;
+      }
+      while(group.length){
+        const pair=group.splice(0,2);
+        const big=pair.length===1 && (y<=260||y+315>bottom+14);
+        if(y+(big?441:315)>bottom+14){
+          leaf();y=95;
+          const title=wrap(r.title,'DM',19,450);
+          for(const line of title){write(line,71,y,'DM',19,green);y+=23}
+          y+=4;
+        }
+        let high=0;
+        for(const [n,pic] of pair.entries()){
+          const x=pair.length===1?middle:n===0?165:W-165;
+          try{high=Math.max(high,await picture(pic,x,y,big,n===1))}
+          catch{missing++}
+        }
+        y+=high+18;
       }
     }
     if(missing)progress(notes.length,notes.length,missing);
