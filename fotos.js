@@ -104,7 +104,7 @@ const fotoEcke=(()=>{
     }
   };
   by('zettel').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-  return {init,photos,all:()=>images.values(),open(meta){
+  return {init,photos,update(rows){for(const row of rows){const old=images.get(row.id);if(old)URL.revokeObjectURL(old.url);mount(row)}},all:()=>images.values(),open(meta){
     active=meta;if(db)notice('');draw();
   }};
 })();

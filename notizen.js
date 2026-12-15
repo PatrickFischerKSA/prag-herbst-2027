@@ -221,5 +221,6 @@ const pragerNotizen = (() => {
   }
   refresh();
   fotoEcke.init(()=>{refresh();if(collection.open&&!paper.open)render()});
+  reiseGepaeck.init(collect,load,()=>{refresh();render()},rows=>!unsaved.size&&rows.every(r=>r.season!==pragSaison.id||Object.hasOwn(kinds,r.kind)));
   return {attach};
 })();

@@ -31,8 +31,8 @@ const jahresalbum=(()=>{
         const entry=rows.get(r.key)||{key:r.key,kind:r.kind,title:r.title,season:season.id,seasonTitle:season.title,
           place:r.place||kinds[r.kind]?.[0]||'Prag',text:'',time:0,personal:[]};
         entry.time=Math.max(entry.time,Number(r.time)||0);
-        if(r.blob)entry.personal.push({blob:r.blob,caption:String(r.caption||'').trim()});
-        else if(typeof r.text==='string')entry.text=r.text;
+        if(r.blob)entry.personal.push({id:r.id,time:r.time,blob:r.blob,caption:String(r.caption||'').trim()});
+        else if(typeof r.text==='string'){entry.text=r.text;entry.noteTime=r.time}
         rows.set(r.key,entry);
       }
       try{
