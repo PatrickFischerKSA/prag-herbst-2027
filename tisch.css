@@ -1,0 +1,44 @@
+#einmischen{display:flex;align-items:center;flex:none;gap:10px;color:var(--amber);font:700 15px Man,sans-serif;text-align:left;padding:10px 0 13px}
+#einmischen span{font:27px/1 Georgia;border:1px solid #ffcd8388;border-radius:50%;width:31px;height:31px;text-align:center;padding-top:3px}
+#einmischen:hover span{background:var(--amber);color:var(--ink)}
+#einmischen b{margin-left:auto}
+#tisch{width:min(540px,95vw);padding:0;border:1px solid #c6945166;border-radius:16px;max-height:96dvh;background:linear-gradient(135deg,#23312afc,#101a18 60%);box-shadow:0 28px 90px #0009}
+#tisch::backdrop{background:#090d0b55}
+@media(min-width:1000px){#tisch{margin:auto 5vw auto auto;width:min(520px,49vw)}}
+.runde{display:flex;flex-direction:column;height:min(735px,92dvh);padding:0 clamp(14px,3vw,24px);gap:11px}
+.tKopf,#ruf,#wortwahl,.probe>div{display:flex;align-items:center;gap:9px}
+.tKopf{border-bottom:1px solid #efce962f;padding:16px 0 12px}
+.tKopf>div{margin-right:auto}
+.tKopf h2,#beleg h2{font:clamp(23px,4vw,32px)/1.15 DM,Georgia,serif;margin:3px 0}
+#tisch small{color:var(--amber);font:700 11px Man,sans-serif;letter-spacing:1.35px;text-transform:uppercase}
+#tisch button{min-height:36px}
+#heim,#belegZu{font:26px/1 Man,sans-serif;width:34px}
+#belegZu{float:right}
+#gerausch,#fragen button,.probe button{color:#ffdcaa;border:1px solid #ffdb9859;padding:6px 12px;border-radius:19px;font:700 13px/1.35 Man,sans-serif}
+#gerausch{white-space:nowrap}
+#gerausch[aria-pressed=true]{background:#ffdb9821}
+#verlauf{flex:1;min-height:95px;overflow:auto;overscroll-behavior:contain;padding:0 9px 7px 0;scrollbar-width:thin;scrollbar-color:#ae8453 transparent}
+#verlauf p{margin:2px 0}
+#verlauf>div{margin:8px 0 17px}
+#verlauf .regie{font:italic 18px/1.45 Georgia,serif;color:#e6c99e}
+#verlauf .gast{font:19px/1.47 Georgia,serif}
+#verlauf .ich{margin-left:auto;background:#ffffff0b;border-radius:14px 14px 2px 14px;width:fit-content;max-width:90%;padding:7px 14px;overflow-wrap:anywhere;font-size:15px}
+#verlauf .ich small{color:#aecfc3}
+#fragen{display:flex;gap:6px;flex-wrap:wrap;overflow:auto;max-height:134px}
+#fragen button{text-align:left}
+#fragen button:first-child,#fragen button:hover,#ruf button{background:#ffd18b;color:#21241c}
+#ruf input{min-width:0;width:0;flex:1;border:none;font:16px Man,sans-serif;color:#182d25;background:transparent;padding:9px 8px}
+#ruf input::placeholder{color:#635e50}
+#ruf{background:#fff2d8;border-radius:9px;padding:5px}
+#ruf button{padding:8px 12px;border-radius:6px;font-weight:bold;font-size:14px}
+#wortwahl{font:italic 16px Georgia,serif;padding-bottom:12px;gap:12px}
+#wortwahl button{color:var(--amber);font:18px DM,Georgia,serif;text-decoration:underline;text-underline-offset:4px}
+#wortwahl #belege{margin-left:auto;text-decoration:none;font:22px Man,sans-serif}
+#verlauf .probe{background:#f5dfb5;color:#263c30;padding:14px;border-radius:3px;box-shadow:0 3px 0 #967341}
+.probe strong{font:31px DM,Georgia,serif;display:block}
+.probe span,.probe p{font:14px/1.45 Man,sans-serif}
+.probe>div{margin:8px 0;flex-wrap:wrap}
+#tisch .probe button{background:#18483d;color:#fff4df}
+#beleg{overflow:auto;border-radius:12px}
+@media(max-height:580px){.runde{gap:5px;height:94dvh;overflow:auto}.tKopf{padding:6px 0}.tKopf small{display:none}#fragen{max-height:78px;flex-shrink:0}#wortwahl{padding-bottom:4px}}
+@media(max-width:380px){#wortwahl{gap:7px;font-size:14px}#wortwahl button{font-size:16px}}
