@@ -56,27 +56,40 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
    cancel();freeAudio();const token=seq,i=Number(who==='Pavel'),v=pick(i);
    const text=spoken(line).trim().replace(/\s+…/g,'…');
    if(!text)return;
-   const chunks=(text.match(/[^.!?…]+[.!?…]*|[.!?…]+/g)||[text]).filter(s=>s.trim());
+   const chunks=(text.match(/[^.!?…]+[.!?…]*|[.!?…]+/g)||[text]).filter(s=>/[\p{L}\d]/u.test(s));
+   let fallback=false;
    source=button;
    if(source){source.textContent='■';source.setAttribute('aria-pressed','true')}
    function done(error){
      if(token!==seq)return;
-     stop();roomTone();
+     stop();roomTone();notify('');
      if(error)notify('Die Stimme ist gerade nicht verfügbar. Tippe auf ▶ oder wähle eine andere Stimme.')
    }
    function next(){
      if(token!==seq)return;
      const part=chunks.shift()?.trim();if(!part){done();return}
-     const u=new SpeechSynthesisUtterance(part);
-     playing=u;u.lang=v?.lang||'de-DE';if(v)u.voice=v;
-     const shared=pick(0)===pick(1);
+     const u=new SpeechSynthesisUtterance(part),started=Date.now();
+     playing=u;u.lang=v?.lang||'de-DE';if(v&&!fallback)u.voice=v;
+     const shared=fallback||pick(0)===pick(1);
      u.pitch=i?(shared?.78:.92):(shared?1.17:1.05);
      u.rate=(i?.91:.99)*(el('akzent').checked&&part.endsWith('?')?.97:1);
-     u.onend=()=>{if(playing===u){clearTimeout(watchdog);next()}};
-     u.onerror=()=>{if(playing===u)done(true)};
+     function retry(){
+       if(playing!==u||seq!==token)return;
+       clearTimeout(watchdog);
+       if(fallback){done(true);return}
+       fallback=true;chunks.unshift(part);playing=null;
+       setTimeout(next,160)
+     }
+     u.onstart=()=>{if(playing===u)notify(who+' spricht · '+(!fallback&&v?v.name:'Standardstimme'))};
+     u.onend=()=>{
+       if(playing!==u)return;
+       if(Date.now()-started<Math.min(900,part.length*18)){retry();return}
+       clearTimeout(watchdog);playing=null;next()
+     };
+     u.onerror=retry;
      watchdog=setTimeout(()=>done(true),Math.max(14000,part.length*150));
      roomTone();
-     try{synth.speak(u)}catch{done(true)}
+     try{if(synth.paused)synth.resume();synth.speak(u)}catch{retry()}
    }
    next();
  }
