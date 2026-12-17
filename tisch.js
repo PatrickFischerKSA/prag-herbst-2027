@@ -278,7 +278,7 @@ const stammtisch=(()=>{
    const b=action(chips,'Erzähl weiter …',()=>ask('Erzähl weiter …',id));chips.prepend(b);
    if(isWord(id))practice(id)
  }
- function ask(q,forced){
+ function localAsk(q,forced){
    q=q.trim();if(!q)return;
    if(rec?.state==='recording')rec.stop();
    const s=norm(q);input.value='';say('Du',q);
@@ -309,14 +309,117 @@ const stammtisch=(()=>{
    }
    finish();
  }
+ let mode='',guest='',turns=[],req=null,session='',lastSpeaker='',turnNumber=0;
+ const pickers=[...dlg.querySelectorAll('[data-gast]')];
+ function selectGuest(name){
+   guest=name;
+   for(const b of pickers)b.setAttribute('aria-pressed',String(b.dataset.gast===guest));
+   input.placeholder=guest?guest+', …':'Was wolltest du fragen?';
+ }
+ function setBusy(value){
+   el('ruf').setAttribute('aria-busy',String(value));
+   el('ruf').querySelector('button').disabled=value;
+   for(const b of dlg.querySelectorAll('[data-wort]'))b.disabled=value;
+   for(const b of pickers)b.disabled=value;
+ }
+ function abort(){
+   req?.abort();req=null;setBusy(false);log.querySelector('.wartet')?.remove()
+ }
+ function setMode(next){
+   abort();mode=next;turns=[];turnNumber=0;lastSpeaker='';last='';pending=null;count=0;step=-1;
+   session=mode==='ai'?crypto.randomUUID():'';
+   el('anfrage').hidden=!!mode;el('besetzung').hidden=!mode;
+   el('kiWahl').textContent=mode==='ai'?'KI an':'KI aus';
+   for(const b of pickers)b.hidden=mode!=='ai';
+   el('besetzung').querySelector('span').textContent=mode==='ai'?'Frag':'Vorbereitete Antworten';
+   selectGuest('');log.replaceChildren();chips.replaceChildren();
+   if(mode)beginScene()
+ }
+ function beginScene(){
+   scene=pos;step=-1;count=0;pending=null;last='';
+   el('wo').textContent='Žižkov  /  '+data.titles[scene];
+   if(!mode)return;
+   if(log.childElementCount)say('',data.titles[scene]);
+   say('',welcome[scene]);
+   options(scenes[scene],'brexit','havel','zeman',scene===2?'schuld':'eu')
+ }
+ for(const b of pickers)b.onclick=()=>selectGuest(b.dataset.gast);
+ el('kiAn').onclick=()=>setMode('ai');
+ el('kiLokal').onclick=()=>setMode('local');
+ el('kiWahl').onclick=()=>{silence();setMode('')};
+ function reveal(){
+   const p=pending;pending=null;roomTone();
+   say(p.who,p.line);
+   lastSpeaker=p.who;
+   turns.push({who:'Du',line:p.question},{who:p.who,line:p.line});
+   turns=turns.slice(-10);
+   chips.replaceChildren();
+   const other=p.who==='Pavel'?'Klára':'Pavel';
+   action(chips,'Und du, '+other+'?',()=>ask('Und du, '+other+'?'));
+   action(chips,'Wie meinst du das?',()=>ask('Wie meinst du das?',null,p.who));
+   action(chips,'Wo steht das?',()=>ask('Wo im Text liest du das heraus?',null,p.who));
+   if(p.word)practice(p.word)
+ }
+ function speaker(q){
+   const s=norm(q),k=/\bklara\b/.test(s),p=/\bpavel\b/.test(s);
+   if(/^klara\b/.test(s)||/^und du klara/.test(s))return 'Klára';
+   if(/^pavel\b/.test(s)||/^und du pavel/.test(s))return 'Pavel';
+   if(guest)return guest;
+   if(/^(und du|was sagst du dazu|siehst du das auch|wurdest du .*widersprechen)/.test(s)&&lastSpeaker)return lastSpeaker==='Klára'?'Pavel':'Klára';
+   if(/^(wieso|warum|wie meinst|wo steht|was meinst|erzahl|weshalb|und warum|was genau)/.test(s)&&lastSpeaker)return lastSpeaker;
+   if(k!==p)return k?'Klára':'Pavel';
+   return lastSpeaker==='Klára'?'Pavel':'Klára'
+ }
+ async function ask(q,forced,override){
+   q=q.trim();if(!q||req||!mode)return;
+   if(mode==='local'){localAsk(q,forced);return}
+   if(rec?.state==='recording')rec.stop();
+   const s=norm(q);input.value='';
+   if(pending){
+     if(!forced&&(!s||/^(wie bitte|bitte|was$|ha$|wie$|lauter|noch ?mal|noch einmal|wiederhol|ich hab|ich versteh|entschuldigung|kannst du (das|es) (wiederholen|noch)|sprich lauter|was hast du|nicht verstanden)\b/.test(s))){
+       say('Du',q);reveal();return
+     }
+     reveal()
+   }
+   const who=override||speaker(q),bubble=say('Du',q);
+   const waiting=node('div',who+(who==='Klára'?' stellt ihr Glas ab …':' lehnt sich vor …'),'wartet');
+   log.append(waiting);scroll();
+   const controller=new AbortController();req=controller;setBusy(true);
+   const timer=setTimeout(()=>controller.abort(),25000);
+   try{
+     const response=await fetch('https://prag-nebentisch-cba2.patrick-fischer.workers.dev/gespraech',{
+       method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({session,guest:who,scene,history:turns,question:q})
+     });
+     if(!response.ok)throw Error(String(response.status));
+     const {line}=await response.json();
+     if(req!==controller)return;
+     if(typeof line!=='string'||!line.trim())throw Error();
+     waiting.remove();turnNumber++;
+     const wordId=isWord(forced)?forced:/\btajemstvi\b/.test(s)?'tajemstvi':/\bzazrak\b/.test(s)?'zazrak':null;
+     pending={who,line,question:q,word:wordId};
+     if(!wordId&&(turnNumber===1||turnNumber%4===0)&&line.length>55){
+       say(who,line.split(/\s+/).slice(0,5).join(' ')+' …');
+       say('',scene>4?'Der Fingerlose schnarcht mitten in den Satz hinein.':cuts[Math.floor(turnNumber/4)%cuts.length]);
+       interrupt();chips.replaceChildren();action(chips,'Wie bitte? Noch einmal!',()=>ask('Wie bitte? Noch einmal!'))
+     }else reveal();
+   }catch(e){
+     if(req!==controller)return;
+     waiting.remove();bubble.remove();mode='local';selectGuest('');
+     el('kiWahl').textContent='KI aus';for(const b of pickers)b.hidden=true;
+     el('besetzung').querySelector('span').textContent='Vorbereitete Antworten';
+     log.append(node('p',(e.message==='429'?'Gerade fragen zu viele Gäste.':'KI gerade nicht erreichbar oder Gratis-Kontingent erschöpft.')+' Weiter mit vorbereiteten Antworten. Über «KI aus» kannst du es erneut versuchen.','tipp'));
+     localAsk(q,forced)
+   }finally{
+     clearTimeout(timer);
+     if(req===controller){req=null;setBusy(false);scroll()}
+   }
+ }
  el('einmischen').onclick=()=>{
    dlg.showModal();noise=sound;roomTone();
-   if(scene!==pos){
-     scene=pos;last='';step=-1;count=0;pending=null;log.replaceChildren();
-     el('wo').textContent='Žižkov  /  '+data.titles[scene];
-     say('',welcome[scene]);
-     options(scenes[scene],'brexit','havel','zeman',scene===2?'schuld':'eu');
-   }
+   el('anfrage').hidden=!!mode;
+   if(scene!==pos){if(pending&&mode==='ai')reveal();beginScene()}
    scroll()
  };
  el('ruf').onsubmit=e=>{e.preventDefault();ask(input.value)};
@@ -327,7 +430,7 @@ const stammtisch=(()=>{
  };
  el('belege').onclick=()=>el('beleg').showModal();el('belegZu').onclick=()=>el('beleg').close();
  for(const a of el('beleg').querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
- dlg.addEventListener('close',()=>{silence();el('sprechprobe')?.remove();input.value='';ambient()});
+ dlg.addEventListener('close',()=>{abort();silence();el('sprechprobe')?.remove();input.value='';ambient()});
  window.addEventListener('hashchange',()=>{if(dlg.open){el('beleg').close();dlg.close()}});
  window.addEventListener('pagehide',()=>{if(dlg.open)dlg.close();clearMic()});
  return {choose,answer,topics};

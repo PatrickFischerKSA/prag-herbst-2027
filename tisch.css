@@ -42,3 +42,20 @@
 #beleg{overflow:auto;border-radius:12px}
 @media(max-height:580px){.runde{gap:5px;height:94dvh;overflow:auto}.tKopf{padding:6px 0}.tKopf small{display:none}#fragen{max-height:78px;flex-shrink:0}#wortwahl{padding-bottom:4px}}
 @media(max-width:380px){#wortwahl{gap:7px;font-size:14px}#wortwahl button{font-size:16px}}
+
+#anfrage{margin:auto 0;overflow:auto;padding:12px 4px 22px;scrollbar-width:thin}
+#anfrage h3{font:clamp(25px,4vw,35px)/1.15 DM,Georgia,serif;color:var(--amber);margin:15px 0}
+#anfrage p{font:19px/1.46 Georgia,serif}
+#anfrage .hinweis{font:14px/1.5 Man,sans-serif;color:#dfd4bd;border-top:1px solid var(--line);padding-top:14px}
+#anfrage button{display:block;padding:10px 14px;font:700 14px Man,sans-serif;border-radius:22px}
+#kiAn,#besetzung [aria-pressed=true]{background:var(--amber);color:var(--ink)}
+#kiLokal{color:#f6d8a9;margin-top:6px;text-align:left}
+#besetzung{display:flex;align-items:center;gap:4px;font:14px Man,sans-serif;color:#ffdbab}
+#besetzung button{border-radius:20px;padding:4px 10px;font-weight:bold}
+#besetzung #kiWahl{margin-left:auto;border:1px solid var(--line);font-size:12px}
+#tisch:has(#anfrage:not([hidden])) :is(#ruf,#fragen,#verlauf,#wortwahl,#besetzung){display:none}
+#verlauf .wartet{color:var(--amber);font:italic 17px Georgia,serif}
+#verlauf .tipp{color:#ffdcaa;font-size:14px}
+#tisch:has(#ruf[aria-busy=true]) #fragen{display:none}
+@media(max-width:410px){#besetzung{font-size:13px}#besetzung button{padding:4px 7px}#besetzung span{display:none}#fragen{max-height:90px}}
+@media(max-height:670px){.runde{gap:5px}#fragen{max-height:80px}#anfrage p{font-size:16px}}
