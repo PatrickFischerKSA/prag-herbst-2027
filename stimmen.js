@@ -135,7 +135,7 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
    if(!Recognition){notify('Nutze das Mikrofon deiner Bildschirmtastatur und tippe danach auf «Fragen».');el('frage').focus();return}
    if(recognition){cancel();return}
    if(el('frage').value.trim()){notify('Sende zuerst deine getippte Frage oder leere das Feld.');return}
-   if(permitted)listen()else show('mic')
+   if(permitted)listen();else show('mic')
  };
  el('stZu').onclick=el('stLeise').onclick=()=>{cancel();dialog.close()};
  dialog.addEventListener('cancel',cancel);
