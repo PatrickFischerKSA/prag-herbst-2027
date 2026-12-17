@@ -44,13 +44,13 @@ async function render({text,id,pavel,accent}){
  for(const [index,phrase] of parts.entries()){
    if(latest!==id)return;
    phonemes=null;
-   mod.callMain(['-l','de','--input',JSON.stringify([{text:phrase.trim()}]),'--espeak_data','/espeak-ng-data']);
+   mod.callMain(['-l','de','--input',JSON.stringify([{text:phrase.trim().replace(/\bAhoi\b/gi,'Ah-hoj')}]),'--espeak_data','/espeak-ng-data']);
    // The pinned German Piper voices share the same IPA map. A softer
    // voicing contrast at the start of German words (z -> s), except Zeman.
    const compatible=[];
-   // New eSpeak emits decomposed ç. These voices use the composed symbol.
+   // New eSpeak emits decomposed ç. Keep the base phoneme for these older voices.
    for(let k=0;k<phonemes.length;k++){
-     if(phonemes[k]===16&&phonemes[k+2]===140){compatible.push(40);k+=2}
+     if(phonemes[k]===16&&phonemes[k+2]===140){compatible.push(16);k+=2}
      else if(phonemes[k]<130)compatible.push(phonemes[k]);else if(phonemes[k+1]===0)k++
    }
    const ids=compatible.map((v,k,a)=>accent&&v===38&&(k===2||a[k-2]===3)&&!phrase.includes('Sehmann')?31:v);

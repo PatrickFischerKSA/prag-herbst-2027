@@ -21,7 +21,7 @@ const pragerKlang=(()=>{
      context??=new (window.AudioContext||window.webkitAudioContext)();
      await context.resume();
      if(seq!==id)return;
-     worker??=new Worker('neural.js?v=1');
+     worker??=new Worker('neural.js?v=2');
      worker.onerror=failed;
      worker.onmessage=({data})=>{
        if(seq!==id||data.id!==id)return;
