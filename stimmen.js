@@ -3,20 +3,22 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
  const synth=window.speechSynthesis,Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  const dialog=el('stimmDialog'),talk=el('reden'),hear=el('hoeren'),status=el('sprechStatus');
  const native=!!(synth&&window.SpeechSynthesisUtterance),available=native||!!window.Worker;
- let reserve=false;
+ let reserve=false,confirmed=false;
+ const neural=!!(window.Worker&&window.WebAssembly&&(window.AudioContext||window.webkitAudioContext));
+ const failed=new Set();
  const menus=[el('stK'),el('stP')];
  const female=/anna|hedda|stefanie|petra|katja|marlene|vicki|helena|amala|conradine|sandra|shelley|sandy|flo\b|lena|elsa|female|heidi|sophie/i;
  const male=/markus|stefan(?!ie)|daniel|michael|conrad|peter|hans|eddy|reed|rocko|martin|ralf|killian|bernd|\bmale\b|thomas|andreas/i;
  let voices=[],enabled=false,recognition=null,playing=null,watchdog,timer,seq=0,permitted=false,kind='',source=null;
- const notify=msg=>{status.textContent=msg;status.hidden=!msg};
+ const notify=msg=>{status.textContent=msg;status.hidden=!msg;el("stProbe").textContent=msg;el("stProbe").hidden=!msg};
  function list(){
    if(!available)return;
    const prefs=menus.map(m=>m.value);
    voices=(native?synth.getVoices():[]).filter(v=>/^de([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService));
    menus.forEach((select,i)=>{
-     select.replaceChildren(new Option('Automatisch',''),new Option('Lokale Ersatzstimme','offline'));
+     select.replaceChildren(...(neural?[new Option(i?'Pavel · Prag':'Klára · Prag','prag')]:[]),new Option('Gerätestimme','auto'),new Option('Lokale Ersatzstimme','offline'));
      for(const v of voices)select.add(new Option(v.name+' · '+v.lang+(v.localService?'':' · online'),v.voiceURI));
-     select.value=prefs[i]==='offline'||voices.some(v=>v.voiceURI===prefs[i])?prefs[i]:'';
+     select.value=['offline','auto','prag'].includes(prefs[i])||voices.some(v=>v.voiceURI===prefs[i])?prefs[i]:(neural?'prag':'auto');
    })
  }
  function pick(i){
@@ -28,12 +30,13 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
    return (i&&candidates.find(v=>v!==pick(0)))||first||candidates[0]||voices[0];
  }
  // Pronunciation hints affect speech only. Keep the original spelling on the page.
- function spoken(line){
+ function spoken(line,local=false){
    let s=line.replace(/\[[^\]]*\]/g,' … ').replace(/[«»„“”*]/g,'').replace(/\bEU\b/g,'E U');
    if(!el('akzent').checked)return s;
-   const words={klára:'Klara',pavel:'Pawell',jaroslav:'Jarosslaff',rudiš:'Rudisch',václav:'Waazlaff',havel:'Hawell',miloš:'Milosch',zeman:'Sehmann',žižkov:'Schischkoff',praha:'Praha',zázrak:'Saasrack',tajemství:'Tajemstwie',ahoj:'Ahoi',dobře:'Dobrsche',víš:'Wiisch',já:'Jaa',jo:'Jo',děkuji:'Djekuji'};
+   const words={klára:'Klara',pavel:'Pavel',jaroslav:'Jarosslaff',rudiš:'Rudisch',václav:'Waazlaff',havel:'Hawell',miloš:'Milosch',zeman:'Sehmann',žižkov:'Schischkoff',praha:'Praha',zázrak:'Saasrack',tajemství:'Tajemstwie',ahoj:'Ahoi',dobře:'Dobrsche',víš:'Wiisch',já:'Jaa',jo:'Jo',děkuji:'Djekuji'};
    s=s.replace(/\p{L}+/gu,w=>Object.hasOwn(words,w.toLowerCase())?words[w.toLowerCase()]:w);
    // Slightly less vowel reduction and less voicing of German s.
+   if(local)return s.replace(/^(Also|Aber|Na ja|Ach so) /i,'$1, ');
    return s.replace(/\b(sogar|sicher|sagen|sagte|seine|seinen|sitzen|solche|selber|sehr|sind|soll|sollte|sieht|so)\b/gi,w=>w.replace(/s/i,'ss'))
      .replace(/^(Also|Aber|Na ja|Ach so) /i,'$1, ');
  }
@@ -42,7 +45,7 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
    talk.textContent=!Recognition?'Diktierhilfe':recognition?'Abbrechen':'Frage sprechen';talk.setAttribute('aria-pressed',String(!!recognition));
  }
  function stop(){
-   seq++;clearTimeout(watchdog);freiStimme.stop();
+   seq++;clearTimeout(watchdog);freiStimme.stop();if(neural)pragerKlang.stop();
    if(playing){playing=null;synth?.cancel()}
    if(source){source.setAttribute('aria-pressed','false');source.textContent='▶';source=null}
  }
@@ -51,8 +54,10 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
    if(recognition){const r=recognition;recognition=null;try{r.abort()}catch{}}
    stop();buttons();notify('');roomTone();
  }
+ let pending;
  function speak(who,line,button){
    if(!available)return;
+   if(!confirmed&&!dialog.open&&menus[Number(who==='Pavel')].value==='prag'){pending={who,line,button};show('replay');return}
    if(source&&source===button){cancel();return}
    cancel();freeAudio();freiStimme.prepare();const token=seq,i=Number(who==='Pavel'),v=pick(i);
    const text=spoken(line).trim().replace(/\s+…/g,'…');
@@ -72,7 +77,23 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
      clearTimeout(watchdog);watchdog=setTimeout(()=>done(true),90000);
      freiStimme.play(rest,!!i,()=>notify(who+' spricht · lokale Ersatzstimme'),done)
    }
-   if(!native||menus[i].value==='offline'||(reserve&&!menus[i].value)){offline(text);return}
+   function standard(){
+     if(!native||menus[i].value==='offline'||(reserve&&['auto','prag'].includes(menus[i].value))){offline(text);return}
+     next()
+   }
+   if(neural&&menus[i].value==='prag'&&!failed.has(i)){
+     playing={};roomTone();notify(who+' holt Luft … Stimme wird geladen.');
+     const fail=()=>{
+       if(seq!==token)return;
+       clearTimeout(watchdog);pragerKlang.stop();failed.add(i);standard()
+     };
+     watchdog=setTimeout(fail,75000);
+     pragerKlang.play(spoken(line,true),!!i,el('akzent').checked,()=>{
+       if(seq!==token)return;
+       clearTimeout(watchdog);notify(who+' spricht · Prag')
+     },error=>error?fail():done(false));
+     return
+   }
    function next(){
      if(token!==seq)return;
      const part=chunks.shift()?.trim();if(!part){done();return}
@@ -99,7 +120,7 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
      roomTone();
      try{if(synth.paused)synth.resume();synth.speak(u)}catch{retry()}
    }
-   next();
+   standard();
  }
  function attach(div,who,line){
    if(!available)return;
@@ -138,8 +159,8 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
    try{r.start()}catch{finish('Das Mikrofon ist nicht verfügbar.')}
  }
  function show(type){
-   kind=type;cancel();freeAudio();
-   el('stDetails').hidden=!available||type==='mic';
+   kind=type;failed.clear();cancel();freeAudio();
+   el('stDetails').hidden=!available||(type==='mic'&&confirmed);
    el('mikroText').hidden=type!=='mic'||!Recognition;
    el('stLos').textContent=type==='mic'?'Sprechen und absenden':'Stimmen einschalten';
    el('stLeise').textContent='Zurück';
@@ -161,8 +182,9 @@ function kneipenStimmen({el,ask,roomTone,freeAudio,active}){
  el('stZu').onclick=el('stLeise').onclick=()=>{cancel();dialog.close()};
  dialog.addEventListener('cancel',cancel);
  el('stLos').onclick=()=>{
-   cancel();dialog.close();enabled=available;buttons();freiStimme.prepare();
+   cancel();dialog.close();confirmed=true;enabled=available;buttons();freiStimme.prepare();
    if(kind==='mic'){permitted=true;listen()}
+   else if(kind==='replay'){speak(pending.who,pending.line,pending.button);pending=null}
    else speak('Klára','Ahoj! Rück ruhig näher. Was möchtest du wissen?')
  };
  el('probeK').onclick=()=>speak('Klára','Ahoj, ich bin Klára. Was hat Julie denn wirklich gesagt?');
