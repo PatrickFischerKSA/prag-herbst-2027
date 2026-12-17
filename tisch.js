@@ -385,7 +385,8 @@ const stammtisch=(()=>{
    const waiting=node('div',who+(who==='Klára'?' stellt ihr Glas ab …':' lehnt sich vor …'),'wartet');
    log.append(waiting);scroll();
    const controller=new AbortController();req=controller;setBusy(true);
-   const timer=setTimeout(()=>controller.abort(),25000);
+   const patience=setTimeout(()=>{waiting.textContent=who+' sucht noch nach Worten …';scroll()},8500);
+   const timer=setTimeout(()=>controller.abort(),42000);
    try{
      const response=await fetch('https://prag-nebentisch-cba2.patrick-fischer.workers.dev/gespraech',{
        method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
@@ -410,9 +411,17 @@ const stammtisch=(()=>{
      el('kiWahl').textContent='KI aus';for(const b of pickers)b.hidden=true;
      el('besetzung').querySelector('span').textContent='Vorbereitete Antworten';
      log.append(node('p',(e.message==='429'?'Gerade fragen zu viele Gäste.':'KI gerade nicht erreichbar oder Gratis-Kontingent erschöpft.')+' Weiter mit vorbereiteten Antworten. Über «KI aus» kannst du es erneut versuchen.','tipp'));
-     localAsk(q,forced)
+     localAsk(q,forced);
+     const retry=action(chips,'Nochmals mit KI fragen',()=>{
+       if(req)return;
+       mode='ai';pending=null;last='';count=0;step=-1;
+       for(const b of pickers)b.hidden=false;
+       el('kiWahl').textContent='KI an';el('besetzung').querySelector('span').textContent='Frag';
+       ask(q,forced,who)
+     });
+     chips.prepend(retry)
    }finally{
-     clearTimeout(timer);
+     clearTimeout(timer);clearTimeout(patience);
      if(req===controller){req=null;setBusy(false);scroll()}
    }
  }
