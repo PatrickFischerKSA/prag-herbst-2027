@@ -59,3 +59,27 @@
 #tisch:has(#ruf[aria-busy=true]) #fragen{display:none}
 @media(max-width:410px){#besetzung{font-size:13px}#besetzung button{padding:4px 7px}#besetzung span{display:none}#fragen{max-height:90px}}
 @media(max-height:670px){.runde{gap:5px}#fragen{max-height:80px}#anfrage p{font-size:16px}}
+
+#tisch .runde{gap:8px}
+#tisch:has(#anfrage:not([hidden])) :is(#stimmzeile,#sprechStatus){display:none}
+#stimmzeile,#stDetails>div{display:flex;align-items:center;gap:7px}
+#stimmzeile button,#stimmDialog button,.gast .nochmal{font:700 13px Man,sans-serif;padding:7px 11px;border:1px solid #ffdb9859;border-radius:24px;color:#ffdcaa}
+#stimmzeile #reden,#stimmDialog #stLos{background:#ffd18b;color:#21241c}
+#stimmzeile #reden:before{content:'●';margin-right:6px;color:#963f22}
+#stimmzeile #reden[aria-pressed=true]{background:#8c3524;color:white}
+#stimmzeile #reden[aria-pressed=true]:before{color:#fff}
+#stimmzeile #stimmwahl{margin-left:auto;border:none;font-size:21px;line-height:1;padding:4px}
+#sprechStatus{color:#ffdcaa;font-size:13px;line-height:1.3;max-height:3.9em;overflow:auto}
+#tisch .gast .nochmal{margin-left:9px;padding:2px 8px;min-height:28px;font-size:12px}
+#tisch .gast .nochmal[aria-pressed=true]{background:#ffdb9826}
+#stimmDialog{width:min(94vw,450px);border-radius:15px;padding:20px;background:#1a2924;font-size:15px;line-height:1.45}
+#stimmDialog h2{font:29px DM,Georgia,serif;margin:5px 0;color:var(--amber)}
+#stimmDialog #stZu{float:right;font-size:22px;border:none}
+#stDetails select{flex:1;min-width:0;max-width:100%;padding:8px;border-radius:6px;font:16px Man,sans-serif;background:#f9e6c1;color:#14201e}
+#stDetails label{display:block;margin:10px 0 4px;color:var(--amber)}
+#stDetails input{accent-color:#eab76b}
+#stimmDialog #stLeise{margin:6px 0 0 5px}
+#stimmDialog p{margin:10px 0}
+#tisch #gerausch{font-size:12px;padding:6px 9px}
+@media(max-width:430px){#tisch .runde{gap:5px}#tisch .tKopf h2{font-size:22px}#tisch .tKopf{padding:8px 0;gap:3px}#stimmzeile button{font-size:12px;padding:6px 9px}#fragen{max-height:84px}#tisch #gerausch{max-width:85px;white-space:normal}}
+@media(max-height:610px){#tisch .runde{height:94dvh;overflow:auto}#tisch #fragen{max-height:46px}#tisch #verlauf{min-height:95px}}

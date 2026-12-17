@@ -186,6 +186,11 @@ const stammtisch=(()=>{
  }
  const el=id=>document.getElementById(id),dlg=el('tisch'),log=el('verlauf'),chips=el('fragen'),input=el('frage');
  let scene=-1,last='',step=-1,pending=null,count=0,noise=false,fade,clip,rec,stream,memo,limit,generation=0;
+ const voice=kneipenStimmen({el,ask,roomTone,active:()=>dlg.open&&!!mode&&!req,freeAudio:()=>{
+   if(clip){clip.pause();clip=null}
+   if(rec?.state==='recording')rec.stop();
+   roomTone()
+ }});
  const word=id=>id==='tajemstvi'?'tajemství':'zázrak';
  const isWord=id=>Object.hasOwn(wortlaut,id);
  function node(tag,text,cls){const b=document.createElement(tag);b.textContent=text;if(cls)b.className=cls;return b}
@@ -194,6 +199,7 @@ const stammtisch=(()=>{
  function say(who,line){
    const div=node('div','',who==='Du'?'ich':who?'gast':'regie');
    if(who)div.append(node('small',who));
+   if(who==='Klára'||who==='Pavel')voice.attach(div,who,line);
    div.append(node('p',line));log.append(div);scroll();return div
  }
  function options(...ids){
@@ -202,15 +208,15 @@ const stammtisch=(()=>{
  }
  function roomTone(){
    clearTimeout(fade);
-   el('gerausch').textContent=noise?'Ton aus':'Ton an';
+   el('gerausch').textContent=noise?'Lärm aus':'Lärm an';
    el('gerausch').setAttribute('aria-pressed',String(noise));
-   if(noise&&dlg.open&&!stream&&!clip){
-     bed.volume=scene>4?.08:.22;
-     bed.play().catch(()=>{if(dlg.open&&noise&&!clip&&!stream){noise=false;roomTone()}});
+   if(noise&&dlg.open&&!stream&&!clip&&!voice.listening()&&!document.hidden){
+     bed.volume=voice.speaking()?.055:scene>4?.08:.22;
+     bed.play().catch(e=>{if(dlg.open&&noise&&!clip&&!stream&&!voice.listening()&&e.name!=='AbortError'){noise=false;roomTone()}});
    }else bed.pause()
  }
  function interrupt(){
-   if(!noise||clip||stream)return;
+   if(!noise||clip||stream||voice.listening()||document.hidden)return;
    bed.volume=scene>4?.32:.73;
    clearTimeout(fade);fade=setTimeout(()=>{if(dlg.open)roomTone()},1750);
  }
@@ -234,6 +240,7 @@ const stammtisch=(()=>{
    const info=node('p','Hör zu und sprich mir nach. Deine Aufnahme bleibt nur hier im Tab.');
    const controls=node('div','');area.append(controls,info);log.append(area);
    function play(src,after){
+     voice.cancel();
      if(clip)clip.pause();
      const a=new Audio(src);clip=a;roomTone();
      function done(text){if(a===clip){clip=null;info.textContent=text;roomTone()}}
@@ -243,14 +250,14 @@ const stammtisch=(()=>{
    const listen=action(controls,'▶ Anhören',()=>play(wortlaut[id],'Jetzt du! Sag «'+word(id)+'» laut nach.'));
    const record=action(controls,'● Nachsprechen',async()=>{
      if(rec?.state==='recording'){rec.stop();return}
-     silence();own.hidden=true;record.disabled=true;
+     voice.cancel();silence();own.hidden=true;record.disabled=true;
      const ticket=generation;
      info.textContent='Mikrofon kurz erlauben. Du kannst auch einfach laut mitsprechen.';
      function reset(){listen.disabled=record.disabled=false;record.textContent='● Nachsprechen';clearMic();roomTone()}
      try{
        const live=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-       if(ticket!==generation){live.getTracks().forEach(t=>t.stop());return}
-       stream=live;roomTone();const chunks=[],r=new MediaRecorder(stream);rec=r;
+       if(ticket!==generation||voice.listening()){record.disabled=false;live.getTracks().forEach(t=>t.stop());return}
+       voice.cancel();stream=live;roomTone();const chunks=[],r=new MediaRecorder(stream);rec=r;
        r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
        r.onstop=()=>{
          if(ticket!==generation)return;
@@ -317,7 +324,7 @@ const stammtisch=(()=>{
    input.placeholder=guest?guest+', …':'Was wolltest du fragen?';
  }
  function setBusy(value){
-   el('ruf').setAttribute('aria-busy',String(value));
+   voice.busy(value);el('ruf').setAttribute('aria-busy',String(value));
    el('ruf').querySelector('button').disabled=value;
    for(const b of dlg.querySelectorAll('[data-wort]'))b.disabled=value;
    for(const b of pickers)b.disabled=value;
@@ -326,7 +333,7 @@ const stammtisch=(()=>{
    req?.abort();req=null;setBusy(false);log.querySelector('.wartet')?.remove()
  }
  function setMode(next){
-   abort();mode=next;turns=[];turnNumber=0;lastSpeaker='';last='';pending=null;count=0;step=-1;
+   voice.cancel();abort();mode=next;turns=[];turnNumber=0;lastSpeaker='';last='';pending=null;count=0;step=-1;
    session=mode==='ai'?crypto.randomUUID():'';
    el('anfrage').hidden=!!mode;el('besetzung').hidden=!mode;
    el('kiWahl').textContent=mode==='ai'?'KI an':'KI aus';
@@ -372,6 +379,7 @@ const stammtisch=(()=>{
  }
  async function ask(q,forced,override){
    q=q.trim();if(!q||req||!mode)return;
+   voice.cancel();
    if(mode==='local'){localAsk(q,forced);return}
    if(rec?.state==='recording')rec.stop();
    const s=norm(q);input.value='';
@@ -426,21 +434,22 @@ const stammtisch=(()=>{
    }
  }
  el('einmischen').onclick=()=>{
-   dlg.showModal();noise=sound;roomTone();
+   dlg.showModal();el('stimmzeile').hidden=false;noise=sound;roomTone();
    el('anfrage').hidden=!!mode;
    if(scene!==pos){if(pending&&mode==='ai')reveal();beginScene()}
    scroll()
  };
  el('ruf').onsubmit=e=>{e.preventDefault();ask(input.value)};
+ document.addEventListener('visibilitychange',()=>{if(dlg.open)roomTone()});
  el('heim').onclick=()=>dlg.close();
  el('gerausch').onclick=()=>{noise=!noise;roomTone();if(noise&&pending)interrupt()};
  for(const b of dlg.querySelectorAll('[data-wort]'))b.onclick=()=>{
    const id=b.dataset.wort;ask(topics[id][0],id);
  };
- el('belege').onclick=()=>el('beleg').showModal();el('belegZu').onclick=()=>el('beleg').close();
+ el('belege').onclick=()=>{voice.cancel();el('beleg').showModal()};el('belegZu').onclick=()=>el('beleg').close();
  for(const a of el('beleg').querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
- dlg.addEventListener('close',()=>{abort();silence();el('sprechprobe')?.remove();input.value='';ambient()});
- window.addEventListener('hashchange',()=>{if(dlg.open){el('beleg').close();dlg.close()}});
- window.addEventListener('pagehide',()=>{if(dlg.open)dlg.close();clearMic()});
+ dlg.addEventListener('close',()=>{voice.close();abort();silence();el('sprechprobe')?.remove();input.value='';ambient()});
+ window.addEventListener('hashchange',()=>{if(dlg.open){voice.close();el('beleg').close();dlg.close()}});
+ window.addEventListener('pagehide',()=>{voice.close();if(dlg.open)dlg.close();clearMic()});
  return {choose,answer,topics};
 })();
