@@ -61,6 +61,14 @@ function read(n){
  for(const t of data.paragraphs[n].split('\n\n')){
   const par=document.createElement('p');par.textContent=t;p.append(par)
  }
+ if(typeof pragerRandnotizen!=='undefined'&&pragerRandnotizen.atTable){
+   pragerRandnotizen.atTable(n,p);
+   if(n===0){
+     const hint=document.createElement('div');hint.className='lesespur';
+     hint.textContent='Gepunktete Wörter erzählen mehr. Kurz darüberfahren oder antippen.';
+     heading.after(hint)
+   }
+ }
  const ending=document.createElement('aside');
  ending.className='nachklang';
  ending.setAttribute('aria-label','Ergänzung zur Szene');

@@ -331,6 +331,90 @@ const pragerRandnotizen=(()=>{
     "Lokomotive": "Der Grossvater von Jaroslav Rudiš war Weichensteller, sein Onkel Fahrdienstleiter, sein Cousin Lokführer. Ausgerechnet vor einer Lok findet der Vater seinen Sohn wieder."
   }
 };
+ const kneipe=[
+  {
+    "kurz vor Weihnachten": "Der «Tagesspiegel» veröffentlichte die Geschichte am 30. Dezember 2016 in der Reihe «Europa – mein scHmERZ». Im Wort Schmerz steckt schon das Herz. Max erzählt gleich, was ihm wehtut.",
+    "Kneipe": "Eine hospoda ist in Tschechien auch ein zweites Wohnzimmer. Solche Tische kennt man aus Jaroslav Hašeks «Schwejk». Im Prager Wirtshaus «Zum Kelch» hört dort sogar ein Polizeispitzel mit.",
+    "Zum ausgeschossenen Auge": "U Vystřelenýho oka gibt es wirklich. Oberhalb der Kneipe, auf dem Vítkov, sitzt der einäugige Hussitenführer Jan Žižka auf seinem Bronzepferd. Auf ihn spielt der Name an.",
+    "Prag": "Die Kneipe liegt im einstigen Arbeiterviertel Žižkov. Hier verteidigte Jan Žižka 1420 den Hügel Vítkov gegen ein Kreuzfahrerheer. Seine Leute, die Hussiten, folgten den Lehren des Kirchenreformers Jan Hus.",
+    "Bier": "Pivo heisst Bier. Wer in einer tschechischen Kneipe ein «velké pivo» bestellt, bekommt gewöhnlich einen halben Liter. «Malé» ist die kleinere Variante.",
+    "getrennt": "Eigentlich müsste man erst zusammen sein, um sich zu trennen. Max dreht die Reihenfolge um. Für ihn hat die Beziehung längst angefangen. Ob die andere Person davon weiss?",
+    "in einem Zug": "Auf einmal, ohne das Glas abzusetzen. Schon im ersten Schluck steckt das Wort «Zug». Bei einem Schriftsteller wie Rudiš kann man dabei ruhig auch an die Eisenbahn denken.",
+    "Fingerlose": "In dieser Kneipe genügt ein Spitzname, und schon erzählt jemand eine ganze Lebensgeschichte dazu. So kennt man es auch aus den Geschichten des tschechischen Schriftstellers Bohumil Hrabal."
+  },
+  {
+    "Julie": "Was Julie sagt, hören wir immer aus dem Mund von Max. Er spricht an diesem Abend für beide. Ob Julie dieselbe Geschichte erzählen würde?",
+    "Wirtschaftsfrau": "Max stellt Julie über ihren Beruf vor. Was sie genau macht, verrät er nicht. Später erfahren wir immerhin, dass sie mit Kollegen aus anderen Ländern zusammenarbeitet.",
+    "Kino": "Auch im tschechischen Kino kommen Liebe und Eisenbahn zusammen. In Jiří Menzels «Liebe nach Fahrplan» nach Bohumil Hrabal bleibt für einen Kuss nur so lange Zeit, wie der Zug hält.",
+    "Bücher": "Bohumil Hrabal (1914–1997) hörte im Prager «Goldenen Tiger» den Gästen zu. In seinen Büchern darf eine beiläufige Bemerkung am Biertisch eine ganze Welt auf den Kopf stellen.",
+    "Theater": "Václav Havel, der spätere Präsident, schrieb Theaterstücke. In «Audienz» sitzt ein Schriftsteller beim Braumeister. Zwischen zwei Bieren soll er die Berichte für die Geheimpolizei über sich selbst verfassen.",
+    "Freundschaft": "Julie gibt dem, was zwischen ihnen geschieht, schon einen Namen. Max hört darin den Anfang von etwas anderem. Ein Wort reicht für zwei völlig verschiedene Geschichten.",
+    "Spanien": "Ein Flug von Prag nach Spanien war 2016 eine Reise innerhalb des Schengen-Raums. An dessen Binnengrenzen entfallen normalerweise die Passkontrollen. Das ist etwas anderes als das Recht, im Ausland zu arbeiten.",
+    "deutschen Ingenieur": "Eine Tschechin und ein Deutscher begegnen sich in Spanien. So sieht die europäische Freizügigkeit im Kleinen aus. Für Max hat sie plötzlich ein Gesicht.",
+    "unserem Projekt": "Wessen «unser» ist das? Für einen Augenblick spricht Julie von einem Wir, zu dem der Ingenieur gehört. Max steht draussen. Wie das Projekt finanziert wird, erfahren wir nicht."
+  },
+  {
+    "1. Januar": "Für Julie beginnt ein neues Leben. Das Datum hat in Prag noch einen anderen Klang. Am 1. Januar 1993 löste sich die Tschechoslowakei friedlich in zwei Staaten auf, Tschechien und die Slowakei.",
+    "Köln": "Eine Stadt am Rhein im Westen Deutschlands. Auf Tschechisch heisst sie Kolín nad Rýnem. Ein Kolín gibt es auch in Böhmen, nur liegt das an der Elbe.",
+    "EU": "Die Europäische Union ist ein Zusammenschluss europäischer Staaten. 2016 gehörten ihr 28 Länder an, darunter noch das Vereinigte Königreich. Der Fingerlose findet für Max’ Liebeskummer im Handumdrehen einen politischen Schuldigen.",
+    "Wären wir nicht in der EU": "Der Fingerlose springt von der Reisefreiheit direkt zu fünf Kindern. Auch ohne EU-Mitgliedschaft konnte man nach Spanien reisen. Und keine Grenze hätte Julie dazu gebracht, sich in Max zu verlieben.",
+    "Spanien": "Spanien trat 1986 der Europäischen Gemeinschaft bei, Tschechien erst 2004 der EU. Als Max und Julie sich hier treffen, ist der Weg von Prag nach Spanien für beide längst offen.",
+    "Deutschland ziehen": "Als EU-Bürgerin kann Julie in Deutschland ohne besondere Arbeitserlaubnis eine Stelle antreten. Dafür muss sie den Ingenieur nicht heiraten. Für einen längeren Aufenthalt gelten je nach Situation weitere Voraussetzungen.",
+    "deine Alte": "Eine derbe Bezeichnung für die eigene Frau oder Partnerin. Max wehrt sich gegen das «meine». Für ihn wäre ja schon viel gewonnen, wenn er überhaupt von einer Beziehung sprechen könnte.",
+    "fünf Kinder": "Der Fingerlose hat für Julie schon ein ganzes Leben eingerichtet. Sie wartet zu Hause, Max sitzt in der Kneipe. Ausgerechnet die Frau mit dem internationalen Beruf kommt in dieser Zukunft kaum zu Wort.",
+    "Stille": "Fast wie eine Regieanweisung in einem Theaterstück. Einen Augenblick lang ist das lauteste Geräusch in der Kneipe der Schlag, den Max dann doch nicht austeilt.",
+    "tanzen": "Gerade hat der Fingerlose noch gewusst, wie man eine Frau für immer bei sich behält. Jetzt findet er nicht einmal für die Dauer eines Liedes eine Partnerin."
+  },
+  {
+    "Bahnübergänge": "Železniční přejezd heisst Bahnübergang auf Tschechisch. Zwei Wege kreuzen sich auf gleicher Höhe. Wer im Zug sitzt, fährt weiter. Wer vor der Schranke steht, muss warten.",
+    "Schweden": "Schweden trat 1995 gemeinsam mit Finnland und Österreich der EU bei. Den Euro hat es wie Tschechien nicht eingeführt. Bezahlt wird in beiden Ländern mit Kronen, allerdings mit verschiedenen.",
+    "YouTube": "Es gibt tatsächlich Eisenbahnfans, die eine Kamera vor die Schranke stellen. Die Glocke, das Blinken, der Zug und das langsame Öffnen der Schranke sind schon der ganze Film.",
+    "Norwegen": "Norwegen ist kein EU-Mitglied. Über den Europäischen Wirtschaftsraum gehört es trotzdem zum Binnenmarkt, und es ist Teil von Schengen. Die Grenze zwischen «drinnen» und «draussen» ist also gar nicht so einfach.",
+    "Finnland": "Finnland und Schweden teilen eine Grenze, aber ihre Züge fahren auf unterschiedlich breiten Gleisen. In Finnland beträgt die übliche Spurweite 1524 Millimeter, in Schweden 1435.",
+    "Spanien": "Seit 1986 gehört Spanien zur europäischen Gemeinschaft. Für Max ist es neuerdings vor allem das Land, in dem sich Julie verliebt hat.",
+    "zwanzig Jahren": "Vom Dezember 2016 aus zurückgerechnet landen wir ungefähr 1996. Damals war die eigenständige Tschechische Republik gerade drei Jahre alt.",
+    "Einstein": "Der Physiker am Tisch trägt einen Spitznamen. Der berühmte Albert Einstein war allerdings wirklich in Prag. 1911 und 1912 lehrte er hier theoretische Physik an der deutschen Universität.",
+    "Atomphysiker": "Ein Fachmann für winzigste Teilchen soll eine gewaltige Menge Bier nachzählen. Noch bevor der Satz bei einem Ergebnis ankommt, hat ihn der Fingerlose schon in Beschlag genommen.",
+    "Deutschland": "Zuerst Spanien, dann Deutschland. Max klickt sich an die beiden Orte, die Julies Leben verändern. Ausgerechnet an den Bahnübergängen trifft er dabei auf geschlossene Schranken."
+  },
+  {
+    "wilde Zeit": "In den 1990er-Jahren wechselten viele staatliche Betriebe in private Hände. Bei der sogenannten Kuponprivatisierung konnten Bürger mit Gutscheinen Anteile erwerben. Plötzlich liess sich am Stammtisch darüber streiten, wem das Land gehörte.",
+    "Wende": "Am 17. November 1989 schlug die Polizei auf der Prager Národní eine Demonstration nieder. Immer mehr Menschen gingen auf die Strasse. Der weitgehend friedliche Umbruch, die «Samtene Revolution», beendete die kommunistische Herrschaft in der Tschechoslowakei.",
+    "Wirtschaftskrisen": "Eine davon liess sich 2009 in tschechischen Fabriken spüren. Nach der weltweiten Finanzkrise bestellten Kunden im Ausland weniger Waren. Gerade ein Land, das viel exportiert, bekam das rasch zu spüren.",
+    "Beziehungskrisen": "Ein einziges Wort tauscht die grosse Bühne gegen den Kneipentisch. Wirtschaftskrise, Beziehungskrise. Für Max ist es gerade schwer zu sagen, welche von beiden das Leben stärker verändert.",
+    "EU-Beitritt": "Am 1. Mai 2004 trat Tschechien mit neun weiteren Ländern der EU bei. Beim Referendum 2003 stimmten rund 77 Prozent der Abstimmenden dafür. Die regulären Kontrollen an den Landgrenzen fielen erst Ende 2007 mit Schengen weg.",
+    "Tschechien": "Die tschechische Wirtschaft ist eng mit dem EU-Binnenmarkt verflochten. Firmen können über Grenzen hinweg handeln, Menschen anderswo arbeiten. Über EU-Gesetze entscheiden auch tschechische Minister und gewählte Europaabgeordnete mit. In der Kneipe zahlt man weiter in Kronen.",
+    "Tod": "Václav Havel starb am 18. Dezember 2011. Kurz vor Weihnachten, rund fünf Jahre vor diesem Kneipengespräch. Für die beiden Freunde ist sein Tod ein Datum in der eigenen Lebensgeschichte.",
+    "Václav Havel": "Dramatiker, Bürgerrechtler, Präsident. Als Sprecher der Charta 77 verlangte Havel, dass der Staat die versprochenen Menschenrechte achtet. Er sass im Gefängnis. 1989 wurde er Präsident der Tschechoslowakei, 1993 der erste Präsident Tschechiens.",
+    "Populisten": "Wer populistisch spricht, stellt oft ein angeblich einheitliches «Volk» einer abgehobenen «Elite» gegenüber und beansprucht, für das ganze Volk zu sprechen. Hier hört man, wie die Freunde Zeman politisch einordnen.",
+    "Miloš Zeman": "Der frühere sozialdemokratische Ministerpräsident gewann 2013 die Stichwahl gegen Karel Schwarzenberg. Er war der erste tschechische Präsident, den die Bevölkerung direkt wählte. Vorher hatte das Parlament entschieden. Zeman blieb bis 2023 im Amt.",
+    "Brexit": "Das Wort verbindet «Britain» und «exit». Am 23. Juni 2016 stimmten 51,9 Prozent der Abstimmenden im Vereinigten Königreich für den EU-Austritt. Am Kneipentisch ist das erst ein halbes Jahr her. Der Austritt folgte am 31. Januar 2020.",
+    "Wahl von Trump": "Am 8. November 2016 gewann der Republikaner Donald Trump die US-Präsidentschaftswahl. Hillary Clinton erhielt landesweit mehr Stimmen, Trump aber die entscheidende Mehrheit der Wahlleute. Erst am 20. Januar 2017 trat er sein Amt an.",
+    "traurig machte": "Als Havel im Dezember 1989 aus dem Widerstand auf die Prager Burg kam, verbanden viele mit ihm die Hoffnung auf ein freies Land. Max und Jaroslav erzählen hier, wie sich Politik für sie persönlich anfühlte.",
+    "wütend machte": "Zwischen Havel und Zeman lag die Präsidentschaft von Václav Klaus. Die Freunde überspringen diese zehn Jahre mit einem Satz. Was sie an Zeman so ärgert, sagen sie nicht."
+  },
+  {
+    "Geschichte rast": "Wer am Bahnübergang steht, sieht vom Schnellzug oft nur einen Streifen Licht. So hat Max eben auch zwanzig Jahre erzählt. Ein paar Namen und Daten, dann ist die Geschichte schon wieder vorbei.",
+    "Wir Tschechen": "Aus «ich» ist «wir» geworden. Max macht aus seiner eigenen Lage ein Bild für ein ganzes Land. Die Menschen, die 1989 auf die Strasse gingen, würden sich im Bild der Wartenden vielleicht gar nicht wiedererkennen.",
+    "Schlagbaum": "Das Wort passt zur Schranke am Gleis und zur Sperre an einer Staatsgrenze. Bis 1989 konnten die meisten Menschen in der Tschechoslowakei nicht frei in den Westen reisen. Für Julie ist das längst anders.",
+    "Zugfolge": "So nennt man die Reihenfolge, in der Züge einen Streckenabschnitt befahren. Kommt der nächste Zug gleich hinterher, bleibt die Schranke unten. Bei Max wächst aus wenigen Minuten ein ganzes Leben.",
+    "ertränken uns im Bier": "Gewöhnlich ertränkt man seinen Kummer. Max ertränkt gleich die Menschen mit. Im nächsten Augenblick schauen ihn ausgerechnet Fische an.",
+    "ewige Warten": "Hier kann man an Samuel Becketts Theaterstück «Warten auf Godot» denken. Zwei Männer reden, streiten und warten auf jemanden, der nie kommt. Auf wen Max wartet, könnte er wohl selbst sagen.",
+    "Aquarium": "In «Weihnachten in Prag» kehrt Rudiš in dieselbe Kneipe zurück. Dort sieht der leuchtende Briefsortierer Kavka in den Fischen tote Dichter. Das Glas unter der Theke bleibt, die Geschichten dahinter wechseln.",
+    "Wir sind die Fische": "Vom Aquarium aus kann man die ganze Kneipe sehen und keinen Schritt hineinmachen. So ähnlich hat Max gerade seine Lage vor der Schranke beschrieben.",
+    "Einstein": "Der Spitzname lässt an Albert Einsteins Relativitätstheorie denken. Im Gastraum läuft ohnehin jede Uhr anders. Die Geschichte rast, Max wartet und Einstein ist erst bei gestern.",
+    "Zeitung von gestern": "Politische Ereignisse jagen einander. Der einzige Mensch im Raum, der noch Nachrichten liest, ist schon einen Tag im Rückstand.",
+    "Astronom": "Prag war um 1600 ein Zentrum der Himmelsbeobachtung. Am Hof Rudolfs II. arbeiteten Tycho Brahe und Johannes Kepler. Der Sterngucker an diesem Tisch hat die Augen allerdings schon geschlossen.",
+    "Bahnübergängen": "Rudiš stammt aus einer Eisenbahnerfamilie. Sein Grossvater stellte Weichen, sein Onkel war Fahrdienstleiter. Hier wird aus einem Stück Bahntechnik ein Bild für das Verhältnis eines Landes zur Geschichte."
+  },
+  {
+    "Jaroslav": "Erst jetzt spricht Max den Erzähler mit seinem Vornamen an. Jaroslav Rudiš, Jahrgang 1972, kommt aus Turnov in Nordböhmen und schreibt auf Tschechisch und Deutsch. Wie viel von diesem Abend tatsächlich passiert ist, lässt er offen.",
+    "Köln": "Zwischen Prag an der Moldau und Köln am Rhein liegen mehrere hundert Kilometer. Max fragt zum ersten Mal nach dem Ort, an den Julie zieht. Er erkundigt sich nach dem Bier.",
+    "Bier": "Das helle Pils stammt aus dem böhmischen Plzeň. Dort wurde es 1842 zum ersten Mal gebraut. Es ist untergärig, Kölsch dagegen obergärig. Die Hefen arbeiten bei unterschiedlichen Temperaturen.",
+    "Kölsch": "So heissen in Köln das örtliche Bier und der Dialekt. Das Bier wird in einem schmalen Glas von zwei Dezilitern Fassungsvermögen serviert, der «Stange». In Prag ist man eher den Halbliterkrug gewohnt.",
+    "zurück": "Am Anfang wollte Max wissen, ob man sich schon vor dem Zusammenkommen trennen kann. Am Schluss hofft er auf eine Rückkehr. Für den ersten Schritt ist jetzt das Prager Bier zuständig."
+  }
+];
  const tip=document.createElement('aside');
  tip.id='pragerHinweis';
  tip.setAttribute('role','tooltip');
@@ -391,11 +475,12 @@ const pragerRandnotizen=(()=>{
  window.addEventListener('hashchange',close);
  window.addEventListener('resize',place);
  window.addEventListener('scroll',close,{passive:true});
- function annotate(start,root){
+ function annotate(start,root,collection=notes){
    close();
-   const entries=Object.entries(notes[start]||{});
+   const entries=Object.entries(collection[start]||{});
    const seen=new Set();
    for(const p of root.children){
+     if(p.tagName!=='P')continue;
      const line=p.textContent,hits=[];
      for(const [key,description] of entries){
        if(seen.has(key))continue;
@@ -418,5 +503,7 @@ const pragerRandnotizen=(()=>{
      p.replaceChildren(...parts,line.slice(end))
    }
  }
- return {annotate};
+ // The desktop reader scrolls independently of the window.
+ document.getElementById('page').addEventListener('scroll',close,{passive:true});
+ return {annotate,atTable:(index,root)=>annotate(index,root,kneipe)};
 })();

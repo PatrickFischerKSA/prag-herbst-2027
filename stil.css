@@ -326,13 +326,13 @@ body:has(#volume[open]){overflow:hidden}
 #autor .werkpaar .eintauchen:hover{color:#fff3da}
 #autor .werkpaar .ext{flex:1 1 300px;min-width:0}
 
-/* Kleine Randnotizen zu Weihnachten in Prag */
-#murmur .randwort{
+/* Randnotizen in beiden Geschichten */
+:is(#murmur,#page) .randwort{
   cursor:help;text-decoration:underline dotted #ffcb7fbb;
   text-decoration-thickness:1.5px;text-underline-offset:.19em;
   border-radius:2px;hyphens:none
 }
-#murmur .randwort[aria-describedby],#murmur .randwort:focus-visible{
+:is(#murmur,#page) .randwort[aria-describedby],:is(#murmur,#page) .randwort:focus-visible{
  color:#ffda9e;background:#ffcb7f14;text-decoration-style:solid
 }
 #pragerHinweis{
@@ -343,5 +343,7 @@ body:has(#volume[open]){overflow:hidden}
  box-shadow:0 6px 25px #050a0d66,inset 3px 0 #cb8a42;
  font:normal 17px/1.42 Georgia,serif;text-align:left;
 }
-#heiligabend .lesespur{color:#d4dfe1;font:14px/1.5 Man,sans-serif;margin:12px 0 0}
+:is(#heiligabend,#page) .lesespur{color:#d4dfe1;font:14px/1.5 Man,sans-serif;margin:12px 0 0}
 #heiligabend .lesespur span{color:var(--amber)}
+
+#page .lesespur{margin:-.4em 0 .8em;color:#efd4a2}
