@@ -207,6 +207,7 @@ function december(n){
  $('#murmur').replaceChildren(...lines.map(([,line])=>{
   const p=document.createElement('p');p.textContent=line;return p
  }));
+ if(typeof pragerRandnotizen!=='undefined')pragerRandnotizen.annotate(start,$('#murmur'));
  $('#prints').replaceChildren(...pics.map(([file,alt])=>{
   const button=document.createElement('button'),img=new Image();
   img.src=file;img.alt=alt;button.append(img);
