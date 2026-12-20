@@ -377,3 +377,36 @@ body:has(#volume[open]){overflow:hidden}
 #screen .trainFrame video[controlslist~="nofullscreen"]::-webkit-media-controls-fullscreen-button{display:none}
 @container (max-width:520px){.trainSubtitles{left:2%;width:96%;font-size:3.75cqw}}
 @media(max-width:520px){#screen:has(.trainFrame){padding-inline:10px}}
+
+#screen.trainWide{
+  position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;
+  max-width:none;max-height:none;padding:0;border:0;background:black;overflow:hidden;overscroll-behavior:none
+}
+#screen.trainWide #cinemaStage{height:100%;width:100%;display:flex;flex-direction:column;justify-content:center}
+#screen.trainWide #projector{min-height:0;flex:1;display:grid;place-items:center;container-type:size}
+#screen.trainWide .trainFrame{width:min(100cqw,177.777cqh)}
+#screen.trainWide .trainFrame.withBand{width:min(100cqw,calc((100cqh - var(--rail)) * 16 / 9))}
+#screen.trainWide video{max-height:none!important}
+#screen .trainTouch .trainFrame{width:min(100%,128dvh);margin:auto}
+#screen .trainTouch .trainFrame video{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;object-fit:contain;object-position:center}
+.trainControls{display:flex;align-items:center;gap:6px;min-height:46px;font:13px Arial,sans-serif;font-variant-numeric:tabular-nums;color:white}
+.trainControls button{min-width:44px;min-height:44px;font-weight:bold;color:var(--amber)}
+.trainControls button:first-child{font-size:20px}
+.trainControls input{flex:1;width:0;min-width:0;height:42px;accent-color:var(--amber);cursor:pointer;touch-action:none}
+.trainControls span{white-space:nowrap}
+#screen .trainTouch.trainExpanded{position:relative;background:black;color:white;touch-action:manipulation}
+#screen .trainTouch.trainExpanded #projector{position:absolute;inset:0;display:grid;place-items:center;container-type:size}
+#screen .trainTouch.trainExpanded .trainFrame{width:min(100cqw,177.777cqh);margin:auto}
+#screen .trainTouch.trainExpanded :is(.bar,.trainControls){
+  position:absolute;z-index:1;inset:0 0 auto;flex-wrap:nowrap;gap:4px;
+  padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
+  background:rgba(0,0,0,.86)
+}
+#screen .trainTouch.trainExpanded .trainControls{top:calc(46px + env(safe-area-inset-top));padding-top:0}
+#screen .trainTouch.trainExpanded .bar{min-height:calc(46px + env(safe-area-inset-top))}
+#screen .trainTouch.trainExpanded #clabel{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:auto}
+#screen .trainTouch.trainExpanded #filmCaptions{order:0;margin:0;white-space:nowrap}
+#screen .trainTouch.trainQuiet :is(.bar,.trainControls):not(:has(:focus-visible)){opacity:0;pointer-events:none}
+@media (orientation:portrait){
+  #screen .trainTouch.trainExpanded .trainControls{top:auto;bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+}
