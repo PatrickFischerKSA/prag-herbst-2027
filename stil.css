@@ -347,3 +347,12 @@ body:has(#volume[open]){overflow:hidden}
 #heiligabend .lesespur span{color:var(--amber)}
 
 #page .lesespur{margin:-.4em 0 .8em;color:#efd4a2}
+
+#pelisky .peliskyHint{display:block;margin-top:5px;color:#e8d5b5}
+#screen #peliskyCaptions{margin-left:auto;margin-right:10px;border:1px solid #ffcd8388;border-radius:22px;min-height:38px;padding:6px 14px;font:700 14px/1.35 Man,sans-serif;color:var(--amber);white-space:nowrap}
+#screen #peliskyCaptions[aria-pressed=true]{background:var(--amber);color:#14201a}
+#screen #peliskyCaptions:focus-visible{outline-offset:2px}
+#screen video::cue{color:white;background:rgba(0,0,0,.82);font-family:Arial,sans-serif}
+@media(max-width:520px){#screen .bar:has(#peliskyCaptions){flex-wrap:wrap;padding-bottom:8px;row-gap:6px}
+#screen .bar:has(#peliskyCaptions) #clabel{width:calc(100% - 42px);font-size:16px}
+#screen #peliskyCaptions{order:3;margin:0;font-size:13px}}
