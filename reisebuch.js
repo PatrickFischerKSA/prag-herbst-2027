@@ -60,6 +60,7 @@ const reisebuch = (() => {
       'bier-platz':pub('Bei Max in Žižkov'),
       'kino-aschen':photos.schloss,'kino-Schnee aus Fischmehl':{...photos.schloss,rect:[.03,.28,.58,.52],caption:'Moritzburg · am Schloss'},
       'kino-Im Ballsaal':{...photos.schloss,rect:[.36,.04,.61,.65],caption:'Die Fenster von Moritzburg'},'kino-zuege':art[71][0],
+      'kino-pelisky':art[5][0],
       'autor-Jaroslav Rudiš':photos.rudis,'autor-Der Direktor im Blumentopf':photos.jung,
       'autor-Nachts im Hotel':photos.rudis,'autor-Alois Nebel':art[71][0],
       'autor-Eine Polka für K.':art[48][0],'autor-zuege':map[6],

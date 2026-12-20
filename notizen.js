@@ -210,9 +210,10 @@ const pragerNotizen = (() => {
   attach(by('welcome').querySelector('p'),'bier','platz','Der freie Stuhl');
   attach(by('watchFilm').closest('.story').querySelector('small'),'kino','aschen','Drei Haselnüsse für Aschenbrödel');
   attach(by('watchTrainsKino').nextElementSibling,'kino','zuege','Liebe nach Fahrplan');
+  attach(by('watchPelisky').nextElementSibling,'kino','pelisky','Pelíšky · Kuschelnester');
   for(const h of document.querySelectorAll('#film .spread h3,#autor h2,#autor h3')){
     const name=h.textContent.trim(), cinema=h.closest('#film');
-    if(cinema && name==='Liebe nach Fahrplan')continue;
+    if(cinema && (name==='Liebe nach Fahrplan'||h.closest('#pelisky')))continue;
     let node=h;
     while(node.nextElementSibling && !node.nextElementSibling.matches('h3,.ext,.cta'))node=node.nextElementSibling;
     if(node===h)continue;
