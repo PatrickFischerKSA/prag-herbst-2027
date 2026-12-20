@@ -41,14 +41,15 @@
 <div class="row"><button type="button" class="cta" id="watchFilm" aria-haspopup="dialog">▶ &nbsp; Ganzen Film ansehen</button></div>
 <small>1 Std. 22 Min.</small>
 <script>
-function setupCaptionPlayer(video, track, toggle, touch, isTrain) {
+function setupFilmPlayer(video, track, toggle, touch, isTrain) {
   const frame = document.createElement('div');
   frame.className = 'trainFrame';
   video.replaceWith(frame);
   const band = document.createElement('div');
   band.className = 'trainSubtitles';
   band.setAttribute('aria-hidden', 'true');
-  frame.append(video, band);
+  frame.append(video);
+  if (isTrain) frame.append(band);
   const stage = document.getElementById('cinemaStage');
   const full = document.createElement('button');
   const events = new AbortController();
@@ -65,6 +66,7 @@ function setupCaptionPlayer(video, track, toggle, touch, isTrain) {
     fit();
   }
   const render = () => {
+    if (!toggle) return;
     if (!isTrain) {
       const masked = toggle.getAttribute('aria-pressed') !== 'true';
       frame.classList.toggle('maskOriginal', masked);
@@ -111,7 +113,8 @@ function setupCaptionPlayer(video, track, toggle, touch, isTrain) {
   video.setAttribute('controlslist', 'nodownload nofullscreen');
   full.type = 'button';
   full.id = 'trainFull';
-  toggle.after(full);
+  document.getElementById('endfilm').before(full);
+  if (!toggle) full.style.marginLeft = 'auto';
   listen(document, 'fullscreenchange', update);
   listen(dialog, 'cancel', event => {
     if (dialog.classList.contains('trainWide')) {
@@ -174,8 +177,10 @@ function setupCaptionPlayer(video, track, toggle, touch, isTrain) {
     state();
     progress();
   }
-  listen(toggle, 'click', render);
-  listen(video, 'seeked', render);
+  if (toggle) {
+    listen(toggle, 'click', render);
+    listen(video, 'seeked', render);
+  }
   update();
   return () => {
     if (closed) return;
@@ -203,7 +208,12 @@ function showFeature(title, source, subtitles) {
   video.src = source;
   document.getElementById('clabel').textContent = title;
   document.getElementById('projector').replaceChildren(video);
-  if (subtitles) {
+  const useTouchControls = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse), (max-width: 820px)').matches;
+  if (!subtitles && useTouchControls) {
+    const cleanup = setupFilmPlayer(video, null, null, true, false);
+    video.addEventListener('error', cleanup, {once:true});
+    dialog.addEventListener('close', cleanup, {once:true});
+  } else if (subtitles) {
     const track = document.createElement('track');
     track.kind = 'subtitles';
     track.srclang = 'de';
@@ -215,7 +225,6 @@ function showFeature(title, source, subtitles) {
     toggle.setAttribute('aria-label', 'Deutsche Untertitel');
     toggle.setAttribute('aria-controls', 'projector');
     const isTrain = subtitles.startsWith('fahrplan.');
-    const useTouchControls = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse), (max-width: 820px)').matches;
     const originalCaptions = subtitles === 'pelisky.de.vtt';
     let originalVisible = originalCaptions;
     const activeMode = useTouchControls ? 'hidden' : 'showing';
@@ -244,7 +253,7 @@ function showFeature(title, source, subtitles) {
     }
     document.getElementById('endfilm').before(toggle);
     sync();
-    if (isTrain || originalCaptions) cleanupPlayer = setupCaptionPlayer(video, track, toggle, useTouchControls, isTrain);
+    if (isTrain || originalCaptions) cleanupPlayer = setupFilmPlayer(video, track, toggle, useTouchControls, isTrain);
     function cleanupCaptions() {
       video.textTracks.removeEventListener('change', sync);
       cleanupPlayer?.();
