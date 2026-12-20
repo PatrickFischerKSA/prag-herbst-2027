@@ -411,12 +411,12 @@ body:has(#volume[open]){overflow:hidden}
   #screen .trainTouch.trainExpanded .trainControls{top:auto;bottom:0;padding-bottom:env(safe-area-inset-bottom)}
 }
 
-#screen .trainTouch .filmCaptionFrame{
+#screen .filmCaptionFrame{
   --film-ratio:1.5232;
   aspect-ratio:var(--film-ratio);
   width:min(100%,calc(72dvh * var(--film-ratio)))
 }
-#screen .trainTouch.trainExpanded .filmCaptionFrame{
+#screen #cinemaStage.trainExpanded .filmCaptionFrame{
   width:min(100cqw,calc(100cqh * var(--film-ratio)))
 }
 .filmCaptionFrame.maskOriginal::after{
@@ -425,3 +425,6 @@ body:has(#volume[open]){overflow:hidden}
 #screen .trainTouch.trainExpanded #projector:has(.filmCaptionFrame){
   inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
 }
+
+#screen .filmCaptionFrame.withBand{width:min(100%,calc((min(72dvh,88svh - 96px) - var(--rail)) * var(--film-ratio)))}
+#screen #cinemaStage.trainExpanded .filmCaptionFrame.withBand{width:min(100cqw,calc((100cqh - var(--rail)) * var(--film-ratio)))}
