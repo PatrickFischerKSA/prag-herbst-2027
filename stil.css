@@ -319,3 +319,9 @@ body:has(#volume[open]){overflow:hidden}
 #paar #qrInfo,#paar #qrHinweis{font-weight:700}
 #paar details{margin:12px 0}
 #paar #qrNein{background:transparent;color:#193f38}
+
+#autor .werkpaar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 16px;border-top:1px solid var(--line);padding:5px 0}
+#autor .werkpaar a{border:0;padding:8px 0;font-size:15px;line-height:1.45}
+#autor .werkpaar .eintauchen{white-space:nowrap;font-weight:700;color:var(--amber);text-decoration:underline;text-underline-offset:4px}
+#autor .werkpaar .eintauchen:hover{color:#fff3da}
+#autor .werkpaar .ext{flex:1 1 300px;min-width:0}
