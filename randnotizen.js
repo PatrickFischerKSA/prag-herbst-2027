@@ -417,22 +417,40 @@ const pragerRandnotizen=(()=>{
 ];
  const tip=document.createElement('aside');
  tip.id='pragerHinweis';
- tip.setAttribute('role','tooltip');
+ tip.setAttribute('role','group');
+ tip.setAttribute('aria-label','Randnotiz');
+ const text=document.createElement('div'),ask=document.createElement('button');
+ text.id='pragerWortlaut';
+ ask.type='button';ask.textContent='Klára und Pavel fragen →';
+ tip.append(text,ask);
+ let context,pressing=false;
+ ask.onclick=()=>{
+   pressing=false;if(!context)return;
+   const focus=context;
+   current.focus({preventScroll:true});close();
+   stammtisch.fromNote(focus)
+ };
+ ask.onkeydown=e=>{
+   if(e.key==='Escape'||e.key==='Tab'){
+     e.preventDefault();current?.focus({preventScroll:true});close()
+   }
+ };
+ ask.onblur=e=>{if(e.relatedTarget!==current)close()};
  tip.hidden=true;
  document.body.append(tip);
  let current,pinned=false,leaveTimer;
  function close(){
    clearTimeout(leaveTimer);
    if(current)current.removeAttribute('aria-describedby');
-   current=null;pinned=false;tip.hidden=true;
+   current=null;pinned=false;tip.hidden=true;context=null;
  }
  function later(){
    clearTimeout(leaveTimer);
-   if(!pinned)leaveTimer=setTimeout(close,200);
+   if(!pinned&&document.activeElement!==ask)leaveTimer=setTimeout(close,350);
  }
  function place(){
    if(!current)return;
-   const r=current.getBoundingClientRect(),gap=9,margin=12;
+   const r=current.getBoundingClientRect(),gap=4,margin=12;
    const width=document.documentElement.clientWidth,h=window.innerHeight;
    const x=Math.min(width-margin-tip.offsetWidth,Math.max(margin,(r.left+r.right-tip.offsetWidth)/2));
    const below=h-r.bottom,above=r.top;
@@ -444,28 +462,34 @@ const pragerRandnotizen=(()=>{
    clearTimeout(leaveTimer);
    if(current===word)return;
    close();current=word;
-   tip.textContent=description;
+   text.textContent=description;context=word.note;
+   ask.hidden=typeof stammtisch==='undefined'||!stammtisch.fromNote;
    tip.hidden=false;tip.scrollTop=0;
-   word.setAttribute('aria-describedby',tip.id);
+   word.setAttribute('aria-describedby',text.id);
    place()
  }
- function mark(key,description){
+ function mark(key,description,note){
    const word=document.createElement('span');
-   word.className='randwort';word.textContent=key;word.tabIndex=0;
+   word.note=note;word.className='randwort';word.textContent=key;word.tabIndex=0;
    word.setAttribute('role','button');
    word.onpointerenter=e=>{if(e.pointerType!=='touch'&&!pinned)open(word,description)};
    word.onpointerleave=()=>{if(current===word)later()};
    word.onfocus=()=>open(word,description);
-   word.onblur=()=>{if(current===word)close()};
+   word.onblur=e=>{if(current===word&&!pressing&&e.relatedTarget!==ask&&!tip.contains(e.relatedTarget)&&!tip.matches(':hover'))close()};
    word.onclick=()=>{
      if(current===word&&pinned){close();return}
      open(word,description);pinned=true
    };
    word.onkeydown=e=>{
-     if(e.key==='Enter'||e.key===' '){e.preventDefault();word.click()}
+     if(e.key==='Enter'||e.key===' '){
+       e.preventDefault();open(word,description);pinned=true;if(!ask.hidden)ask.focus({preventScroll:true})
+     }
    };
    return word
  }
+ ask.onpointerdown=()=>{pressing=true};
+ document.addEventListener('pointerup',()=>{pressing=false});
+ document.addEventListener('pointercancel',()=>{pressing=false});
  tip.onpointerenter=()=>clearTimeout(leaveTimer);
  tip.onpointerleave=later;
  document.addEventListener('pointerdown',e=>{
@@ -497,7 +521,10 @@ const pragerRandnotizen=(()=>{
      const parts=[];let end=0;
      for(const {pos,key,description} of hits){
        if(pos<end)continue;
-       parts.push(line.slice(end,pos),mark(key,description));
+       const book=collection===notes;
+       const excerpt=(pos>95?'…':'')+line.slice(Math.max(0,pos-95),pos+key.length+95)+(pos+key.length+95<line.length?'…':'');
+       const nearby=entries.filter(([w])=>w!==key);
+       parts.push(line.slice(end,pos),mark(key,description,{id:(book?'b:':'k:')+start+':'+key,book,start,key,description,excerpt,nearby}));
        seen.add(key);end=pos+key.length
      }
      p.replaceChildren(...parts,line.slice(end))

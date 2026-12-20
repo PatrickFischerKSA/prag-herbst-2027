@@ -83,3 +83,12 @@
 #tisch #gerausch{font-size:12px;padding:6px 9px}
 @media(max-width:430px){#tisch .runde{gap:5px}#tisch .tKopf h2{font-size:22px}#tisch .tKopf{padding:8px 0;gap:3px}#stimmzeile button{font-size:12px;padding:6px 9px}#fragen{max-height:84px}#tisch #gerausch{max-width:85px;white-space:normal}}
 @media(max-height:610px){#tisch .runde{height:94dvh;overflow:auto}#tisch #fragen{max-height:46px}#tisch #verlauf{min-height:95px}}
+
+#pragerHinweis button{display:block;width:100%;margin-top:10px;padding:10px 0 2px;border-top:1px solid #a878465e;text-align:left;color:#71451c;font:700 15px/1.4 Man,sans-serif}
+#pragerHinweis button:hover{text-decoration:underline;text-underline-offset:3px}
+#pragerHinweis button:focus-visible{outline:2px solid #71451c;outline-offset:1px}
+#tisch .tKopf>div{min-width:0}
+#tisch #tischTitel{overflow-wrap:anywhere;font-size:clamp(20px,4vw,27px);max-height:3.55em;overflow:auto}
+#tisch #heim,#tisch #gerausch{flex:none}
+#tisch #anfrage{min-height:0}
+#tisch #wo{letter-spacing:.8px}

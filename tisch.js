@@ -281,6 +281,7 @@ const stammtisch=(()=>{
    if(!pending)return;
    const {id,who,result}=pending;pending=null;last=id;step=result.step;
    roomTone();say(who,result.line);
+   if(note&&isWord(id)){practice(id);noteOptions();return}
    const t=topics[id];options(t[6],t[7]);
    const b=action(chips,'Erzähl weiter …',()=>ask('Erzähl weiter …',id));chips.prepend(b);
    if(isWord(id))practice(id)
@@ -332,6 +333,51 @@ const stammtisch=(()=>{
  function abort(){
    req?.abort();req=null;setBusy(false);log.querySelector('.wartet')?.remove()
  }
+ let note=null;
+ function noteOptions(){
+   chips.replaceChildren();
+   if(mode==='ai'){
+     for(const name of ['Klára','Pavel']){
+       action(chips,name+' fragen',()=>{selectGuest(name);ask(name+', was weisst du noch über «'+note.key+'»?',null,name)})
+     }
+     action(chips,'Was hat das mit der Geschichte zu tun?',()=>ask('Wie liest du die Stelle mit «'+note.key+'» in dieser Geschichte?'))
+   }else{
+     action(chips,'Wo steht das?',()=>ask('Wo steht das?','stelle'));
+     action(chips,'Noch mal erklären',()=>ask('Was bedeutet «'+note.key+'»?','notiz'));
+     for(const [key] of note.nearby.slice(0,3))action(chips,'Und «'+key+'»?',()=>ask('Und «'+key+'»?','rand:'+key))
+   }
+ }
+ function prepared(q,forced){
+   if(rec?.state==='recording')rec.stop();
+   input.value='';say('Du',q);
+   const s=norm(q);
+   const related=note.nearby.find(([key])=>forced==='rand:'+key||(!forced&&(' '+s+' ').includes(' '+norm(key)+' ')));
+   const who=speaker(q);
+   let line;
+   if(forced==='stelle'||/wo steht|welche stelle|wo liest|im text/.test(s))line='Da, hör mal. «'+note.excerpt+'»';
+   else if(related)line=related[1];
+   else if(forced==='notiz'||/wie bitte|noch ?mal|wiederhol/.test(s))line=note.description;
+   else{
+     const id=choose(q,'',scene);
+     if(id&&(!note.book||['brexit','havel','wende','zeman','eu','pop','vergleich','trump'].includes(id))&&id!==scenes[scene]){
+       line=answer(id,q,last,step).line;last=id
+     }else line='So genau kann ich dir das mit den vorbereiteten Antworten nicht sagen. Zu «'+note.key+'» habe ich das hier. '+note.description
+   }
+   say(who,line);lastSpeaker=who;noteOptions()
+ }
+ function openTable(next){
+   const changed=note?.id!==next?.id;
+   note=next;
+   dlg.showModal();el('stimmzeile').hidden=false;noise=sound;
+   if(changed){input.value='';setMode(mode)}
+   el('anfrage').hidden=!!mode;
+   const index=note?.book?0:note?.start??pos;
+   if(scene!==index){if(pending&&mode==='ai')reveal();beginScene()}
+   el('wo').textContent=note?(note.book?'Weihnachten in Prag':'Warten am Bahnübergang'):'Žižkov  /  '+data.titles[pos];
+   el('tischTitel').textContent=note?'«'+note.key+'»':'Am Nebentisch';
+   el('einstieg').textContent=note?'Du zeigst auf «'+note.key+'». Klára rückt näher, Pavel stellt sein Glas ab. Was möchtest du von den beiden wissen?':'Klára kommt gerade aus dem Programmkino. Pavel hat in der Tramwerkstatt Feierabend gemacht. Beide haben Max zugehört. Einig sind sie sich selten.';
+   roomTone();scroll()
+ }
  function setMode(next){
    voice.cancel();abort();mode=next;turns=[];turnNumber=0;lastSpeaker='';last='';pending=null;count=0;step=-1;
    session=mode==='ai'?crypto.randomUUID():'';
@@ -343,7 +389,15 @@ const stammtisch=(()=>{
    if(mode)beginScene()
  }
  function beginScene(){
-   scene=pos;step=-1;count=0;pending=null;last='';
+   scene=note?.book?0:note?.start??pos;step=-1;count=0;pending=null;last='';
+   if(note){
+     if(mode){
+       say('',note.description);
+       if(mode==='ai')say('','Frag selbst oder lass dir von einem der beiden mehr dazu erzählen.');
+       noteOptions()
+     }
+     return
+   }
    el('wo').textContent='Žižkov  /  '+data.titles[scene];
    if(!mode)return;
    if(log.childElementCount)say('',data.titles[scene]);
@@ -380,7 +434,7 @@ const stammtisch=(()=>{
  async function ask(q,forced,override){
    q=q.trim();if(!q||req||!mode)return;
    voice.cancel();
-   if(mode==='local'){localAsk(q,forced);return}
+   if(mode==='local'){if(note&&!isWord(forced)&&!pending)prepared(q,forced);else localAsk(q,forced);return}
    if(rec?.state==='recording')rec.stop();
    const s=norm(q);input.value='';
    if(pending){
@@ -399,7 +453,7 @@ const stammtisch=(()=>{
      const response=await fetch('https://prag-nebentisch-cba2.patrick-fischer.workers.dev/gespraech',{
        method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
        headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({session,guest:who,scene,history:turns,question:q})
+       body:JSON.stringify({session,guest:who,scene,history:turns,question:q,note:note?.id})
      });
      if(!response.ok)throw Error(String(response.status));
      const {line}=await response.json();
@@ -419,7 +473,7 @@ const stammtisch=(()=>{
      el('kiWahl').textContent='KI aus';for(const b of pickers)b.hidden=true;
      el('besetzung').querySelector('span').textContent='Vorbereitete Antworten';
      log.append(node('p',(e.message==='429'?'Gerade fragen zu viele Gäste.':'KI gerade nicht erreichbar oder Gratis-Kontingent erschöpft.')+' Weiter mit vorbereiteten Antworten. Über «KI aus» kannst du es erneut versuchen.','tipp'));
-     localAsk(q,forced);
+     if(note&&!isWord(forced))prepared(q,forced);else localAsk(q,forced);
      const retry=action(chips,'Nochmals mit KI fragen',()=>{
        if(req)return;
        mode='ai';pending=null;last='';count=0;step=-1;
@@ -433,12 +487,7 @@ const stammtisch=(()=>{
      if(req===controller){req=null;setBusy(false);scroll()}
    }
  }
- el('einmischen').onclick=()=>{
-   dlg.showModal();el('stimmzeile').hidden=false;noise=sound;roomTone();
-   el('anfrage').hidden=!!mode;
-   if(scene!==pos){if(pending&&mode==='ai')reveal();beginScene()}
-   scroll()
- };
+ el('einmischen').onclick=()=>openTable(null);
  el('ruf').onsubmit=e=>{e.preventDefault();ask(input.value)};
  document.addEventListener('visibilitychange',()=>{if(dlg.open)roomTone()});
  el('heim').onclick=()=>dlg.close();
@@ -451,5 +500,5 @@ const stammtisch=(()=>{
  dlg.addEventListener('close',()=>{voice.close();abort();silence();el('sprechprobe')?.remove();input.value='';ambient()});
  window.addEventListener('hashchange',()=>{if(dlg.open){voice.close();el('beleg').close();dlg.close()}});
  window.addEventListener('pagehide',()=>{voice.close();if(dlg.open)dlg.close();clearMic()});
- return {choose,answer,topics};
+ return {choose,answer,topics,fromNote:openTable};
 })();
