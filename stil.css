@@ -428,3 +428,24 @@ body:has(#volume[open]){overflow:hidden}
 
 #screen .filmCaptionFrame.withBand{width:min(100%,calc((min(72dvh,88svh - 96px) - var(--rail)) * var(--film-ratio)))}
 #screen #cinemaStage.trainExpanded .filmCaptionFrame.withBand{width:min(100cqw,calc((100cqh - var(--rail)) * var(--film-ratio)))}
+
+.filmViewport{display:contents}
+@media (orientation:portrait){
+  /* Rotate the content inside the fullscreen element, including subtitles and controls. */
+  #screen .filmMobile.trainExpanded{overflow:hidden}
+  #screen .filmMobile.trainExpanded .filmViewport{
+    display:block;position:absolute;top:0;left:0;width:100vh;height:100vw;
+    width:100dvh;height:100dvw;transform-origin:top left;
+    transform:translateX(100vw) rotate(90deg);
+    transform:translateX(100dvw) rotate(90deg);
+    background:black
+  }
+  #screen #cinemaStage.filmMobile.trainExpanded #projector{
+    inset:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)
+  }
+  #screen .filmMobile.trainExpanded :is(.bar,.trainControls){
+    padding:0 max(10px,env(safe-area-inset-bottom)) 0 max(10px,env(safe-area-inset-top))
+  }
+  #screen .filmMobile.trainExpanded .bar{top:env(safe-area-inset-right);min-height:46px}
+  #screen .filmMobile.trainExpanded .trainControls{top:calc(46px + env(safe-area-inset-right));bottom:auto}
+}
